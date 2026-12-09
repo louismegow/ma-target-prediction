@@ -19,7 +19,7 @@ import requests
 from bs4 import BeautifulSoup
 
 BASE = "https://www.takeover.ch"
-HEADERS = {"User-Agent": "Louis Megow HEC Lausanne student project (your.email@unil.ch)"}
+HEADERS = {"User-Agent": "Louis Megow HEC Lausanne student project (louis.megow@unil.ch)"}
 OUT = Path(__file__).resolve().parents[1] / "data" / "external" / "swiss_offers.csv"
 OFFER_CODES = {"Vo", "Co", "Ro"}
 
