@@ -1,0 +1,22 @@
+{
+  "stage": "03_build_us_panel",
+  "timestamp_utc": "2026-12-09T19:15:17+00:00",
+  "git_sha": "35fc0d902c9d42adb29ce1c4d430823fb4bb3725",
+  "rows": {
+    "events": 4548,
+    "firm_years": 42900
+  },
+  "seconds": 1.8,
+  "platform": "macOS-15.6-arm64-arm-64bit",
+  "python": "3.12.16",
+  "packages": {
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "pyarrow": "26.0.1",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1",
+    "matplotlib": "3.11.2",
+    "statsmodels": "0.15.0"
+  },
+  "snapshot_date": "2026-12-04"
+}

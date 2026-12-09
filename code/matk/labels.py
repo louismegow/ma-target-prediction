@@ -150,6 +150,39 @@ def build_events(fil, snapshot_date):
     return finalize_events(ev)
 
 
+def assign_labels(fy, events, snapshot_date, horizon_days=config.HORIZON_DAYS, buffer_days=config.DOC_LAG_BUFFER_DAYS):
+    """Label firm-years (coding-plan §4.6). fy needs fy_id, cik, F (from panel.build_firm_years).
+
+    Each event goes to the firm's last 10-K filed strictly before the announcement, if the announcement falls
+    within horizon_days of it (the window also ends at the next 10-K, which holds automatically here).
+    Returns (fy with y_bid, y_completed, in_play, post_completion, observable; ids of unassigned events).
+    """
+    H = pd.Timedelta(days=horizon_days)
+    ev = events[events["is_event"]]
+
+    a = pd.merge_asof(ev.sort_values("ann_date"), fy[["fy_id", "cik", "F"]].sort_values("F"),
+                      left_on="ann_date", right_on="F", by="cik", allow_exact_matches=False)
+    a = a[a["F"].notna() & (a["ann_date"] <= a["F"] + H)]
+    unassigned = sorted(set(ev["event_id"]) - set(a["event_id"]))
+    per_fy = a.groupby("fy_id").agg(n_events=("event_id", "size"), any_completed=("completed", "max"),
+                                         any_pending=("pending", "max"))
+
+    out = fy.merge(per_fy, left_on="fy_id", right_index=True, how="left")
+    out["n_events"] = out["n_events"].fillna(0).astype(int)
+    out["y_bid"] = (out["n_events"] > 0).astype(int)
+    done, pend = out["any_completed"].eq(True), out["any_pending"].eq(True)
+    out["y_completed"] = np.where(done, 1.0, np.where(pend, np.nan, 0.0))  # pending deals: unknown yet
+
+    # 10-Ks filed while a deal was live, or after the firm was taken over
+    m = fy[["fy_id", "cik", "F"]].merge(ev[["cik", "ann_date", "resolution_date", "completion_date"]], on="cik")
+    live = m[(m["ann_date"] <= m["F"]) & (m["F"] <= m["resolution_date"])]["fy_id"]
+    after = m[m["F"] > m["completion_date"]]["fy_id"]
+    out["in_play"] = out["fy_id"].isin(live)
+    out["post_completion"] = out["fy_id"].isin(after)
+    out["observable"] = out["F"] + H + pd.Timedelta(days=buffer_days) <= pd.Timestamp(snapshot_date)
+    return out.drop(columns=["any_completed", "any_pending"]), unassigned
+
+
 def self_tender_clusters(fil, gap_days=config.CLUSTER_GAP_DAYS):
     """Issuer tender offers (SC TO-I) clustered like deal documents. Never events; counted for the waterfall."""
     f = add_side_flags(fil)

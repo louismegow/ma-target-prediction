@@ -1,0 +1,13 @@
+step,firm_years,firms,events_assigned,firm_years_removed
+original 10-Ks,119861,,,0
+catch-up 10-Ks removed,118275,14436.0,4339.0,1586
+operating entity,118130,14425.0,4339.0,145
+SIC code present,116704,14216.0,4316.0,1426
+not financial (SIC 6000-6999),87676,10280.0,3081.0,29028
+not a shell (SIC 9995),87615,10266.0,3080.0,61
+XBRL assets > 0,68971,9877.0,2834.0,18644
+public float >= USD 10m,49717,7186.0,2482.0,19254
+not in play,48835,7131.0,2453.0,882
+not after completion,47385,7019.0,2371.0,1450
+window observable,44449,6897.0,2267.0,2936
+cohorts 2012-2025,42900,6858.0,2239.0,1549

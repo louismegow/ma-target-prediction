@@ -7,7 +7,7 @@ import pathlib
 
 import pandas as pd
 
-from matk import labels
+from matk import labels, panel
 
 FIX = pathlib.Path(__file__).parent / "fixtures"
 SNAPSHOT = "2026-12-04"
@@ -81,3 +81,28 @@ def test_keep_rule_synthetic():
     assert ev.loc["2018-05-01", "drop_reason"] == "acquirer_s4"
     assert ev.loc["2021-06-01", "is_event"] and ev.loc["2021-06-01", "completed"]
 
+
+
+def firm_years(name):
+    f = load(name)
+    ev = labels.build_events(f, SNAPSHOT)
+    fy, _ = panel.build_firm_years(f[f["form"] == "10-K"])
+    return labels.assign_labels(fy, ev, SNAPSHOT)[0].set_index("F")
+
+
+def test_array_fy2018_report_has_bid():
+    fy = firm_years("array")
+    assert fy.loc["2018-08-14", "y_bid"] == 1 and fy.loc["2018-08-14", "y_completed"] == 1
+    assert fy["y_bid"].sum() == 1
+
+
+def test_twitter_2022_report_has_bid():
+    fy = firm_years("twitter")
+    assert fy.loc["2022-02-16", "y_bid"] == 1
+    assert fy["y_bid"].sum() == 1
+
+
+def test_pioneer_2024_report_in_play():
+    fy = firm_years("pioneer")
+    assert fy.loc["2024-02-22", "in_play"]          # filed between announcement and completion
+    assert fy.loc["2023-02-23", "y_bid"] == 1       # the report before the Oct 2023 announcement
