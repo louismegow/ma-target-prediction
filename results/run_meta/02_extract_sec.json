@@ -1,0 +1,31 @@
+{
+  "stage": "02_extract_sec",
+  "timestamp_utc": "2026-12-09T18:30:23+00:00",
+  "git_sha": "f4f855c00363c6fb25eea0eac7d21597aafe5c31",
+  "rows": {
+    "firms": 14436,
+    "filings": 1251561,
+    "tenk": 119861
+  },
+  "seconds": 41.8,
+  "platform": "macOS-15.6-arm64-arm-64bit",
+  "python": "3.12.16",
+  "packages": {
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "pyarrow": "26.0.1",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1",
+    "matplotlib": "3.11.2",
+    "statsmodels": "0.15.0"
+  },
+  "snapshot_date": "2026-12-04",
+  "counts": {
+    "universe": 14436,
+    "tenk": 119861,
+    "tenk_with_values": 119861,
+    "not_universe": 6205,
+    "duplicate_values": 644,
+    "period_end_differs": 493
+  }
+}
