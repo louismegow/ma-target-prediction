@@ -58,6 +58,7 @@ def build_panel(values, meta, events, snapshot_date):
         ("SIC code present", sic.notna()),
         ("not financial (SIC 6000-6999)", ~sic.between(6000, 6999).fillna(False)),
         ("not a shell (SIC 9995)", ~sic.eq(9995).fillna(False)),
+        ("not a SPAC shell (trust account)", ~(fy["F"] <= fy["cik"].map(labels.spac_shell_until(meta, 150))).fillna(False)),
         ("XBRL assets > 0", fy["assets"] > 0),
         (f"public float >= USD {config.MIN_FLOAT_USD / 1e6:.0f}m", fy["public_float"] >= config.MIN_FLOAT_USD),
         ("not in play", ~fy["in_play"]),

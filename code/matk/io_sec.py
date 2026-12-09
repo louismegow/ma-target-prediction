@@ -91,7 +91,11 @@ def select_filings(cik, fil):
     return out
 
 
-def company_meta(cik, meta, fil):
+SPAC_TRUST_TAGS = ("AssetsHeldInTrust", "AssetsHeldInTrustCurrent", "AssetsHeldInTrustNoncurrent")
+
+
+def company_meta(cik, meta, fil, cf=None):
+    gaap = (cf or {}).get("facts", {}).get("us-gaap", {})
     return {
         "cik": cik,
         "name": meta.get("name"),
@@ -101,7 +105,27 @@ def company_meta(cik, meta, fil):
         "state_inc": meta.get("stateOfIncorporation"),
         "fiscal_year_end": meta.get("fiscalYearEnd"),
         "first_filing_date": fil["filingDate"].min(),
+        "former_names": "|".join(f["name"] for f in meta.get("formerNames") or []),
+        "trust_assets": any(t in gaap for t in SPAC_TRUST_TAGS),  # SPAC trust account, at any time
+        "trust_first_end": _trust_end(gaap, min),                     # first and last date a trust was reported
+        "trust_last_end": _trust_end(gaap, max),
+        "trust_share_max": _trust_share(gaap),  # SPACs hold nearly all their assets in the trust
     }
+
+
+def _trust_share(gaap):
+    """Largest ratio of trust assets to total assets at the same balance-sheet date."""
+    assets = {f["end"]: f["val"] for unit in gaap.get("Assets", {}).get("units", {}).values() for f in unit
+              if f.get("end") and f.get("val")}
+    shares = [f["val"] / assets[f["end"]] for t in SPAC_TRUST_TAGS for unit in gaap.get(t, {}).get("units", {}).values()
+              for f in unit if f.get("end") in assets and f.get("val") is not None]
+    return max(shares, default=None)
+
+
+def _trust_end(gaap, pick):
+    ends = [f.get("end", "") for t in SPAC_TRUST_TAGS for unit in gaap.get(t, {}).get("units", {}).values()
+            for f in unit if f.get("end")]
+    return pick(ends, default=None)
 
 
 # --- point-in-time 10-K values -------------------------------------------------------------
@@ -211,7 +235,7 @@ def process_cik(raw, cik):
     counts["tenk"] += len(tenk)
     counts["tenk_with_values"] += len(vals)
     return {"cik": cik, "counts": counts, "max_date": max_date,
-            "meta": company_meta(cik, meta, fil), "filings": select_filings(cik, fil), "values": vals}
+            "meta": company_meta(cik, meta, fil, cf), "filings": select_filings(cik, fil), "values": vals}
 
 
 def _batch(raw, ciks):

@@ -4,6 +4,7 @@ Author: Lou Megow (ADA 2026). AI assistance: Claude Code (Anthropic), reviewed b
 """
 import json
 import logging
+import math
 import platform
 import subprocess
 import sys
@@ -77,3 +78,13 @@ def timer(log=None, label="block"):
         out["seconds"] = time.perf_counter() - t0
         if log:
             log.info("%s: %.1f s", label, out["seconds"])
+
+
+def wilson(k, n, z=1.96):
+    """Wilson score 95% interval for k successes out of n."""
+    if n == 0:
+        return float("nan"), float("nan")
+    p = k / n
+    centre = (p + z * z / (2 * n)) / (1 + z * z / n)
+    half = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / (1 + z * z / n)
+    return max(0.0, centre - half), min(1.0, centre + half)

@@ -86,3 +86,15 @@ TAGS = {
 }
 PREV_VARS = ("revenue", "assets")  # prior-year comparatives taken from the same 10-K
 SMOKE_CIKS = (320193, 1418091, 1100412, 1038357, 34088, 78003)
+
+# Label exclusions found in the hand validation (results/validation/label_validation_sample.csv).
+# Partial tender offers (bid for a stake, not the company) are not events. Key: first document of the cluster.
+PARTIAL_TENDERS = {
+    "0001019056-13-000101": "Qualstar 2013: BKF Capital partial tender for 3m shares, withdrawn",
+    "0001213900-18-008636": "MICT 2018: BNN Technology partial tender for up to 35.2%",
+}
+SPAC_SIC = 6770
+# New-holdco reorganisations the name rule cannot see (the old CIK keeps filing). Key: first document.
+HOLDCO_REORGS = {
+    "0001193125-22-291158": "Linde 2022: new Irish holdco to delist from Frankfurt, no third-party bid",
+}
