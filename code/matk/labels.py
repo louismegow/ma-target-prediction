@@ -60,6 +60,7 @@ def cluster_events(docs, gap_days=config.CLUSTER_GAP_DAYS):
     d["proxy_date"] = d["filing_date"].where(d["has_proxy"])
     ev = d.groupby(["cik", "event_no"]).agg(
         first_doc_date=("filing_date", "min"), last_doc_date=("filing_date", "max"),
+        first_accession=("accession", "first"),  # rows are sorted by date
         has_tender=("has_tender", "max"), has_proxy=("has_proxy", "max"), has_13e3=("has_13e3", "max"),
         first_proxy_date=("proxy_date", "min"), n_docs=("accession", "size"),
         forms=("form", lambda s: ",".join(sorted(set(s)))),
@@ -181,6 +182,61 @@ def assign_labels(fy, events, snapshot_date, horizon_days=config.HORIZON_DAYS, b
     out["post_completion"] = out["fy_id"].isin(after)
     out["observable"] = out["F"] + H + pd.Timedelta(days=buffer_days) <= pd.Timestamp(snapshot_date)
     return out.drop(columns=["any_completed", "any_pending"]), unassigned
+
+
+def _edgar_links(cik, accession):
+    filings = f"https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK={cik}&type=&dateb=&owner=include"
+    doc = f"https://www.sec.gov/Archives/edgar/data/{cik}/{accession.replace('-', '')}/" if accession else ""
+    return filings, doc
+
+
+def sample_for_validation(events, filings, panel, meta, seed=config.SEED, n_doc_dated=5):
+    """Hand-check sample (coding-plan §4.8): 25 events, 15 deregistrations without an event, 10 S-4 screens.
+
+    Only firms in the final panel. Events are stratified 10 tender / 12 proxy / 3 tender+proxy, and about
+    n_doc_dated of them have no hint (ann_date = first document). S-4: half screened out, half kept as completed.
+    """
+    rng = np.random.default_rng(seed)
+    firms = set(panel["cik"])
+    ev = events[events["cik"].isin(firms) & events["ann_date"].dt.year.between(config.FIRST_COHORT, config.LAST_COHORT + 1)]
+    pick = lambda d, n: d.iloc[rng.choice(len(d), size=min(n, len(d)), replace=False)]  # noqa: E731
+
+    is_ev = ev[ev["is_event"] & ~ev["acquirer_s4"]]
+    doc = is_ev["ann_date_source"] == "doc"
+    parts = []
+    for evidence, n, n_doc in (("tender", 10, 2), ("proxy", 12, n_doc_dated - 2), ("tender+proxy", 3, 0)):
+        g = is_ev["evidence"] == evidence
+        parts += [pick(is_ev[g & doc], n_doc), pick(is_ev[g & ~doc], n - n_doc)]
+    sample_ev = pd.concat(parts).assign(label=lambda d: "event: " + d["evidence"])
+
+    s4_out = pick(ev[ev["drop_reason"] == "acquirer_s4"], 5).assign(label="no event: acquirer S-4 screen")
+    s4_kept = pick(ev[ev["is_event"] & ev["acquirer_s4"]], 5).assign(label="event: own S-4 but completed (kept)")
+
+    # deregistrations with no event announced in the 18 months before
+    f = filings[filings["cik"].isin(firms) & filings["form"].astype(str).isin(config.DEREG)
+                & filings["filing_date"].dt.year.between(config.FIRST_COHORT, config.LAST_COHORT + 1)]
+    f = f.sort_values("filing_date").drop_duplicates("cik")
+    m = f[["cik", "filing_date"]].merge(events.loc[events["is_event"], ["cik", "ann_date"]], on="cik", how="left")
+    recent = m[(m["ann_date"] <= m["filing_date"]) & (m["ann_date"] > m["filing_date"] - pd.Timedelta(days=548))]
+    f = f[~f["cik"].isin(recent["cik"])]
+    dereg = pick(f, 15)
+    dereg = pd.DataFrame({"cik": dereg["cik"], "first_accession": dereg["accession"], "ann_date": pd.NaT,
+                          "ann_date_source": "",
+                          "label": "no event: deregistered (" + dereg["form"].astype(str) + " filed "
+                                   + dereg["filing_date"].dt.strftime("%Y-%m-%d") + ")"})
+
+    out = pd.concat([sample_ev, s4_out, s4_kept, dereg], ignore_index=True)
+    links = [_edgar_links(c, a) for c, a in zip(out["cik"], out["first_accession"].fillna(""))]
+    return pd.DataFrame({
+        "company": out["cik"].map(meta.set_index("cik")["name"]),
+        "cik": out["cik"],
+        "ann_date": out["ann_date"].dt.strftime("%Y-%m-%d"),
+        "date_source": out["ann_date_source"],
+        "label": out["label"],
+        "edgar_filings_url": [l[0] for l in links],
+        "edgar_doc_url": [l[1] for l in links],
+        "verdict": "", "true_date": "", "source_url": "", "note": "",
+    })
 
 
 def self_tender_clusters(fil, gap_days=config.CLUSTER_GAP_DAYS):
