@@ -1,0 +1,12 @@
+# AI usage log (Req. 5.1–5.4, 6.6)
+
+One line per session. This feeds the paper's Appendix "Declaration of tools used". Lou must be able to explain
+everything produced here.
+
+| date | tool (name, model/version) | what it was asked to do | files affected | how output was checked |
+|---|---|---|---|---|
+| 2026-12-07 | Claude (Anthropic), claude.ai planning chat | wrote the data plan, the implementation plan (coding-plan) and verification notes | docs/data-plan.md, docs/coding-plan.md (planning only) | read, adapted by Lou |
+| 2026-12-07 | Claude (Anthropic), claude.ai | generated scrape_takeover_ch.py (scraper of the takeover.ch transaction list) | code/scrape_takeover_ch.py (to be copied into the repo), data/external/swiss_offers.csv | counts cross-checked against the site's own search (42/153/14) |
+| 2026-12-07 | Claude (Anthropic), claude.ai | generated fetch_reference_data.py (SIX issuers, World Bank, FRED CHF/USD) | code/fetch_reference_data.py, data/external/* | run by Lou; outputs documented in data/external/SOURCES.md |
+| 2026-12-09 | Claude (Anthropic, Claude Opus 5.5), claude.ai | inspected the Datastream export, wrote repo docs for Claude Code (developer notes, status, export notes, .gitignore, README stub, data/raw/README) | docs/*, .gitignore, .cursorignore, README.md, data/raw/README.md | read by Lou |
+| 2026-12-09 | Claude Code (Anthropic, Claude Opus 5.5) | session 1: repo structure, git setup, Python 3.12 environment, package skeleton | code/matk/{__init__,config,utils}.py, tests/, requirements.txt, .gitignore | read by Lou; pytest (2 passed) |

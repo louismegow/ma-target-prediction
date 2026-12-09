@@ -1,0 +1,50 @@
+# --- OS / editors (Req. 4.12) ---
+.DS_Store
+.vscode/
+.idea/
+.cursor/
+.cursorignore
+.cursorindexingignore
+.claude/settings.local.json
+*.swp
+~$*
+# --- Python / Jupyter caches & checkpoints (Req. 4.12) ---
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+# --- virtual environments (Req. 4.12) ---
+.venv/
+venv/
+env/
+# --- private planning notes ---
+docs/dev-notes.md
+docs/coding-plan.md
+docs/data-plan.md
+docs/status.md
+# --- secrets ---
+.env
+# --- data: raw bulk + licensed + scratch never committed ---
+# data/raw holds the SEC bulk files AND data/raw/licensed/ (LSEG Datastream, licensed: never redistribute)
+data/raw/*
+!data/raw/README.md
+data/interim/
+*.zip
+# --- model binaries are checkpoints (Req. 4.12) ---
+*.joblib
+*.pkl
+# --- LaTeX build files ---
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.bbl
+paper/*.blg
+paper/*.synctex.gz
+paper/*.fdb_latexmk
+paper/*.fls
+# --- large media: link instead (Req. 4.2d) ---
+*.mp4
+*.mov
+*.m4a
