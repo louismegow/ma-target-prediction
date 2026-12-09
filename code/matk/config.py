@@ -35,3 +35,54 @@ S4_WINDOW = (-180, 60)
 # Universe
 MIN_FLOAT_USD = 10e6
 EXCLUDE_SIC = [(6000, 6999), (9995, 9995)]  # financials, non-operating shells
+
+# SEC forms kept in stage 02 (coding-plan §4.2)
+TENDER_DOCS = {"SC TO-T", "SC TO-T/A", "SC 14D9", "SC 14D9/A", "SC14D9C"}
+TENDER_COMM = {"SC TO-C"}
+SELF_TENDER = {"SC TO-I", "SC TO-I/A", "SC13E4F"}
+GOING_PRIVATE = {"SC 13E3", "SC 13E3/A"}
+MERGER_PROXY = {"PREM14A", "DEFM14A", "PREM14C", "DEFM14C"}
+DATE_HINTS = {"425"}
+OWN_S4 = {"S-4", "S-4/A"}
+DEREG = {"15-12B", "15-12G", "15-15D", "15-12B/A", "15-12G/A", "15-15D/A", "25", "25/A", "25-NSE", "25-NSE/A"}
+BLOCK_13G = {"SC 13G", "SC 13G/A", "SCHEDULE 13G", "SCHEDULE 13G/A"}
+ACTIVIST_13D = {"SC 13D", "SCHEDULE 13D"}
+FOOTPRINT = {"DFAN14A", "NT 10-K", "SC 13D/A", "SCHEDULE 13D/A"}
+ANNUAL = {"10-K", "10-K/A"}
+KEEP_FORMS = (TENDER_DOCS | TENDER_COMM | SELF_TENDER | GOING_PRIVATE | MERGER_PROXY | DATE_HINTS
+              | OWN_S4 | DEREG | BLOCK_13G | ACTIVIST_13D | FOOTPRINT | ANNUAL)
+EIGHT_K_ITEMS = {"1.01", "3.01", "5.01", "5.02"}
+FILINGS_FROM = "2009-01-01"
+UNIVERSE_10K_FROM = "2011-06-01"
+
+# XBRL tag chains (coding-plan §5.2): variable -> (rule, us-gaap tags). Rules are applied in panel.py;
+# stage 02 only extracts the raw tags.
+TAGS = {
+    "assets": ("first", ["Assets", "LiabilitiesAndStockholdersEquity"]),
+    "revenue": ("max", ["Revenues", "RevenueFromContractWithCustomerExcludingAssessedTax", "SalesRevenueNet",
+                        "RevenueFromContractWithCustomerIncludingAssessedTax", "SalesRevenueGoodsNet",
+                        "SalesRevenueServicesNet"]),
+    "net_income": ("first", ["NetIncomeLoss", "ProfitLoss", "NetIncomeLossAvailableToCommonStockholdersBasic"]),
+    "op_income": ("first", ["OperatingIncomeLoss",
+                            "IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest"]),
+    "cash": ("first", ["CashAndCashEquivalentsAtCarryingValue",
+                       "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents", "Cash"]),
+    "st_inv": ("sum", ["ShortTermInvestments", "MarketableSecuritiesCurrent"]),
+    "equity": ("first", ["StockholdersEquity",
+                         "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest"]),
+    "liabilities": ("first", ["Liabilities"]),  # fallback: LiabilitiesAndStockholdersEquity - equity incl. NCI
+    "assets_cur": ("first", ["AssetsCurrent"]),
+    "liab_cur": ("first", ["LiabilitiesCurrent"]),
+    "debt": ("composite", ["LongTermDebt", "LongTermDebtNoncurrent", "LongTermDebtCurrent",
+                           "LongTermDebtAndCapitalLeaseObligations", "ConvertibleLongTermNotesPayable",
+                           "SeniorLongTermNotes", "ShortTermBorrowings"]),
+    "capex": ("first", ["PaymentsToAcquirePropertyPlantAndEquipment", "PaymentsToAcquireProductiveAssets"]),
+    "rnd": ("first", ["ResearchAndDevelopmentExpense",
+                      "ResearchAndDevelopmentExpenseExcludingAcquiredInProcessCost"]),
+    "cfo": ("first", ["NetCashProvidedByUsedInOperatingActivities",
+                      "NetCashProvidedByUsedInOperatingActivitiesContinuingOperations"]),
+    "ppe": ("first", ["PropertyPlantAndEquipmentNet"]),
+    "dividends": ("first", ["PaymentsOfDividends", "PaymentsOfDividendsCommonStock"]),
+}
+PREV_VARS = ("revenue", "assets")  # prior-year comparatives taken from the same 10-K
+SMOKE_CIKS = (320193, 1418091, 1100412, 1038357, 34088, 78003)

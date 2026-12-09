@@ -17,14 +17,20 @@ from . import config
 PACKAGES = ("numpy", "pandas", "pyarrow", "scipy", "scikit-learn", "matplotlib", "statsmodels")
 
 
-def get_logger(stage):
+def get_logger(stage, log_file=None):
+    """Console logger; with log_file, also appends to that file (for long background runs)."""
     log = logging.getLogger(stage)
+    fmt = logging.Formatter("%(asctime)s [%(name)s] %(message)s", "%H:%M:%S")
     if not log.handlers:  # re-running a notebook cell would otherwise duplicate output
         h = logging.StreamHandler(sys.stdout)
-        h.setFormatter(logging.Formatter("%(asctime)s [%(name)s] %(message)s", "%H:%M:%S"))
+        h.setFormatter(fmt)
         log.addHandler(h)
         log.setLevel(logging.INFO)
         log.propagate = False
+    if log_file and not any(isinstance(h, logging.FileHandler) for h in log.handlers):
+        fh = logging.FileHandler(log_file)
+        fh.setFormatter(fmt)
+        log.addHandler(fh)
     return log
 
 
