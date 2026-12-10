@@ -61,7 +61,10 @@ TAGS = {
     "assets": ("first", ["Assets", "LiabilitiesAndStockholdersEquity"]),
     "revenue": ("max", ["Revenues", "RevenueFromContractWithCustomerExcludingAssessedTax", "SalesRevenueNet",
                         "RevenueFromContractWithCustomerIncludingAssessedTax", "SalesRevenueGoodsNet",
-                        "SalesRevenueServicesNet"]),
+                        "SalesRevenueServicesNet",
+                        # added 10 Dec after the coverage check (most frequent tags among firm-years missing revenue)
+                        "OilAndGasRevenue", "OilAndGasSalesRevenue", "ContractsRevenue",
+                        "RegulatedAndUnregulatedOperatingRevenue"]),
     "net_income": ("first", ["NetIncomeLoss", "ProfitLoss", "NetIncomeLossAvailableToCommonStockholdersBasic"]),
     "op_income": ("first", ["OperatingIncomeLoss",
                             "IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest"]),
@@ -110,3 +113,17 @@ HOLDCO_TAKEOVERS = {
     "0001047469-15-000822": "2014-06-25",  # C&J Energy: Nabors ~53%
     "0001193125-16-655849": None,          # Parkway Properties: merged into Cousins (REIT, filtered anyway)
 }
+
+# Feature sets (coding-plan §5.3). [P] Palepu-style benchmark, [T] US -> Swiss transfer (fields Datastream has).
+FEATURES_P = ["log_assets", "roa", "sales_growth", "liquidity", "leverage", "gr_mismatch", "float_to_book",
+              "ind_bid_rate_12m"]
+FEATURES_T = ["log_assets", "roa", "sales_growth", "liquidity", "leverage", "neg_equity", "loss"]
+FEATURES_FULL = FEATURES_P + [
+    "log_float", "roa_3y", "debt_assets", "debt_missing", "neg_equity", "float_to_assets", "fcf_assets",
+    "rnd_assets", "rnd_missing", "capex_assets", "ppe_assets", "div_payer", "loss", "op_income_is_pretax",
+    "log_age", "mkt_bid_rate_12m", "prior_bid_3y", "block_13g_12m", "activist_13d_12m", "proxy_fight_24m",
+    "exec_turnover_12m", "late_filer_24m",
+    "sic_div_A", "sic_div_B", "sic_div_C", "sic_div_D", "sic_div_E", "sic_div_F", "sic_div_G", "sic_div_I",
+    "sic_div_J"]
+FLOAT_FEATURES = ["log_float", "float_to_book", "float_to_assets"]  # dropped in the no-float robustness run
+MIN_COVERAGE = 0.80  # a [P] feature below this share of firm-years moves to the full set only (risk R3)
