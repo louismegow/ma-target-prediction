@@ -98,3 +98,15 @@ SPAC_SIC = 6770
 HOLDCO_REORGS = {
     "0001193125-22-291158": "Linde 2022: new Irish holdco to delist from Frankfurt, no third-party bid",
 }
+
+# New-holdco deals the name rule drops that are real takeovers.
+# Rule (Lou, 10 Dec 2026): a new holdco deal is a takeover if an outside party ends up with > 50% of the holdco.
+# 50/50 mergers of equals stay dropped (Sonus 2017). Key: first document; value: announcement date, or None to
+# keep the rule-based date. Checked against the merger proxies and press releases.
+HOLDCO_TAKEOVERS = {
+    "0001193125-17-187240": "2016-10-31",  # Baker Hughes: GE 62.5%
+    "0001140361-22-014885": "2021-10-11",  # AspenTech: Emerson 55%
+    "0001193125-24-244395": "2024-01-10",  # TechTarget: Informa 57%
+    "0001047469-15-000822": "2014-06-25",  # C&J Energy: Nabors ~53%
+    "0001193125-16-655849": None,          # Parkway Properties: merged into Cousins (REIT, filtered anyway)
+}

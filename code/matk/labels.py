@@ -105,6 +105,16 @@ def refine_announcement_date(events, hints, lookback_days=config.ANN_LOOKBACK_DA
     return ev
 
 
+def _override_ann_dates(events, overrides):
+    """Hand-checked announcement dates (key: first document accession)."""
+    ev = events.copy()
+    for acc, date in overrides.items():
+        hit = ev["first_accession"] == acc
+        if date and hit.any():
+            ev.loc[hit, ["ann_date", "ann_date_source"]] = [pd.Timestamp(date), "manual"]
+    return ev
+
+
 def flag_acquirer_s4(events, fil, window=config.S4_WINDOW):
     """acquirer_s4: the firm filed its own S-4 near its first merger proxy, so it is likely the buyer."""
     f = add_side_flags(fil)
@@ -215,6 +225,7 @@ def finalize_events(events, spacs=frozenset(), holdco=frozenset(), shell_until=N
     reorg = ev["event_id"].isin(holdco)
     partial = ev["first_accession"].isin(config.PARTIAL_TENDERS)
     reorg |= ev["first_accession"].isin(config.HOLDCO_REORGS)
+    reorg &= ~ev["first_accession"].isin(config.HOLDCO_TAKEOVERS)  # outside party got > 50%: a takeover
     base = t | (p & ~s4) | (p & s4 & ev["completed"])
     ev["is_event"] = base & ~spac_buyer & ~reorg & ~partial
     ev["evidence"] = np.select([t & p, t, p], ["tender+proxy", "tender", "proxy"], "")
@@ -231,6 +242,7 @@ def build_events(fil, snapshot_date, meta=None):
     docs, hints = deal_documents(fil)
     ev = cluster_events(docs)
     ev = refine_announcement_date(ev, hints)
+    ev = _override_ann_dates(ev, config.HOLDCO_TAKEOVERS)
     ev = flag_acquirer_s4(ev, fil)
     # A de-SPAC proxy comes while the trust is still reported (150 days covers the next 10-Q); a liquidation
     # Form 25 can come months later (Clover Leaf: 227 days), hence the longer window for completion.
