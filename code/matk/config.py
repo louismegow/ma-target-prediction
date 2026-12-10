@@ -132,3 +132,7 @@ MIN_COVERAGE = 0.80  # a [P] feature below this share of firm-years moves to the
 MANUAL_NON_EVENTS = {
     "0001654954-23-013893": "Nixxy (Recruiter.com) 2023: proxy for asset sales (divisions/IP), not a takeover",
 }
+# Continuous ratios clipped at training-fold 1%/99% quantiles inside the pipelines (not dummies or counts)
+WINSORIZE = ["log_assets", "log_float", "roa", "roa_3y", "sales_growth", "liquidity", "leverage", "debt_assets",
+             "float_to_book", "float_to_assets", "fcf_assets", "rnd_assets", "capex_assets", "ppe_assets", "log_age",
+             "ind_bid_rate_12m", "mkt_bid_rate_12m"]
