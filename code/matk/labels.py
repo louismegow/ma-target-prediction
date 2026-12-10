@@ -226,13 +226,15 @@ def finalize_events(events, spacs=frozenset(), holdco=frozenset(), shell_until=N
     partial = ev["first_accession"].isin(config.PARTIAL_TENDERS)
     reorg |= ev["first_accession"].isin(config.HOLDCO_REORGS)
     reorg &= ~ev["first_accession"].isin(config.HOLDCO_TAKEOVERS)  # outside party got > 50%: a takeover
+    manual = ev["first_accession"].isin(config.MANUAL_NON_EVENTS)
     base = t | (p & ~s4) | (p & s4 & ev["completed"])
-    ev["is_event"] = base & ~spac_buyer & ~reorg & ~partial
+    ev["is_event"] = base & ~spac_buyer & ~reorg & ~partial & ~manual
     ev["evidence"] = np.select([t & p, t, p], ["tender+proxy", "tender", "proxy"], "")
     ev["going_private"] = ev["has_13e3"]
     ev["drop_reason"] = np.select(
-        [ev["is_event"], partial, reorg, spac_buyer, ev["has_13e3"] & ~t & ~p, p & s4],
-        ["", "partial_tender", "holdco_reorg", "spac_acquirer", "13e3_only", "acquirer_s4"], "other")
+        [ev["is_event"], manual, partial, reorg, spac_buyer, ev["has_13e3"] & ~t & ~p, p & s4],
+        ["", "manual_non_event", "partial_tender", "holdco_reorg", "spac_acquirer", "13e3_only", "acquirer_s4"],
+        "other")
     return ev
 
 

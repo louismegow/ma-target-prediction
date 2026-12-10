@@ -1,14 +1,14 @@
 step,firm_years,firms,events_assigned,firm_years_removed
 original 10-Ks,119861,,,0
-catch-up 10-Ks removed,118275,14436.0,3980.0,1586
-operating entity,118130,14425.0,3980.0,145
-SIC code present,116704,14216.0,3957.0,1426
-not financial (SIC 6000-6999),87676,10280.0,2943.0,29028
-not a shell (SIC 9995),87615,10266.0,2942.0,61
-not a SPAC shell (trust account),86834,10134.0,2939.0,781
-XBRL assets > 0,68244,9743.0,2703.0,18590
-public float >= USD 10m,49230,7079.0,2384.0,19014
-not in play,48411,7035.0,2366.0,819
-not after completion,47319,6971.0,2310.0,1092
-window observable,44361,6847.0,2206.0,2958
-cohorts 2012-2025,42811,6810.0,2180.0,1550
+catch-up 10-Ks removed,118275,14436.0,3979.0,1586
+operating entity,118130,14425.0,3979.0,145
+SIC code present,116704,14216.0,3956.0,1426
+not financial (SIC 6000-6999),87676,10280.0,2942.0,29028
+not a shell (SIC 9995),87615,10266.0,2941.0,61
+not a SPAC shell (trust account),86834,10134.0,2938.0,781
+XBRL assets > 0,68244,9743.0,2702.0,18590
+public float >= USD 10m,49230,7079.0,2383.0,19014
+not in play,48411,7035.0,2365.0,819
+not after completion,47319,6971.0,2309.0,1092
+window observable,44361,6847.0,2205.0,2958
+cohorts 2012-2025,42811,6810.0,2179.0,1550

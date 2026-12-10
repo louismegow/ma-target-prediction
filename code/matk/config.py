@@ -127,3 +127,8 @@ FEATURES_FULL = FEATURES_P + [
     "sic_div_J"]
 FLOAT_FEATURES = ["log_float", "float_to_book", "float_to_assets"]  # dropped in the no-float robustness run
 MIN_COVERAGE = 0.80  # a [P] feature below this share of firm-years moves to the full set only (risk R3)
+
+# Clusters the rules keep that the hand validation found are not takeovers. Key: first document.
+MANUAL_NON_EVENTS = {
+    "0001654954-23-013893": "Nixxy (Recruiter.com) 2023: proxy for asset sales (divisions/IP), not a takeover",
+}

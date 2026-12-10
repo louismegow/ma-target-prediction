@@ -1,13 +1,13 @@
 {
   "stage": "03_build_us_panel",
-  "timestamp_utc": "2026-12-10T13:43:07+00:00",
-  "git_sha": "bb1cd4af571e09c4091027bee262a432be115be9",
+  "timestamp_utc": "2026-12-10T14:03:11+00:00",
+  "git_sha": "9dc8de73edc33a73136908b84306528c48364c7c",
   "rows": {
-    "events": 4115,
+    "events": 4114,
     "firm_years": 42811,
     "features": 39
   },
-  "seconds": 3.0,
+  "seconds": 3.4,
   "platform": "macOS-15.6-arm64-arm-64bit",
   "python": "3.12.16",
   "packages": {
