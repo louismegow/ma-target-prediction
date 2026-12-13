@@ -15,7 +15,7 @@ from importlib import metadata
 
 from . import config
 
-PACKAGES = ("numpy", "pandas", "pyarrow", "scipy", "scikit-learn", "matplotlib", "statsmodels")
+PACKAGES = ("numpy", "pandas", "pyarrow", "scikit-learn", "joblib", "matplotlib")
 
 
 def get_logger(stage, log_file=None):

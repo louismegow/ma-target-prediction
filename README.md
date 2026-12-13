@@ -8,7 +8,7 @@ Lou Megow · Advanced Data Analytics (HEC Lausanne), Autumn 2026 · Paper: `pape
 predicts next-year bids with a Palepu-style logit vs tree ensembles and an MLP, and tests how a US-trained model
 transfers to SIX-listed Swiss firms.
 
-**Install (Nuvolos, Python 3.12).** `pip install -r requirements.txt`
+**Install (Python 3.12).** `pip install -r requirements.txt` (versions pinned to the environment the results were produced with).
 
 **Run.** `python run_all.py --from 03` (stages 03–07; uses the committed `data/processed/*`).
 Full rebuild from raw SEC files: `python run_all.py --from 01` (needs the SEC bulk files, see `data/raw/README.md`).
