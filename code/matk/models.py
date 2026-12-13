@@ -160,3 +160,30 @@ def select(cv):
         out[key] = {"params": ast.literal_eval(best["params"]), "dev_pr_auc": round(best["pr_auc"], 4),
                     "dev_pr_auc_sd": round(best["pr_auc_sd"], 4), "dev_roc_auc": round(best["roc_auc"], 4)}
     return out, mean
+
+
+def _fit_predict(key, params, cohort, X_tr, y_tr, X_te):
+    t = time.time()
+    s = make_pipeline(key, params).fit(X_tr, y_tr).predict_proba(X_te)[:, 1]
+    return key, cohort, s, y_tr.mean(), time.time() - t
+
+
+def walk_forward(panel, folds, selected, keys, label="y_bid", log=None, n_jobs=-1):
+    """Refit each model with its frozen params on every walk-forward fold and score the test cohort.
+
+    Returns one row per (model, test firm-year): score and the training base rate of that fold.
+    """
+    folds = list(folds)
+    out = []
+    for key in keys:
+        feats, params = REGISTRY[key][0], selected[key]["params"]
+        t = time.time()
+        jobs = [delayed(_fit_predict)(key, params, c, panel.loc[tr, feats], panel.loc[tr, label].to_numpy(),
+                                      panel.loc[te, feats]) for c, tr, te in folds]
+        for k, c, s, rate, sec in Parallel(n_jobs=1 if key == "rf" else n_jobs)(jobs):
+            te = dict((f[0], f[2]) for f in folds)[c]
+            out.append(panel.loc[te, ["fy_id", "cik", "cohort", label]].assign(
+                model=k, score=s, train_rate=rate, seconds=sec))
+        if log:
+            log.info("%s: %d test cohorts in %.0f s", key, len(folds), time.time() - t)
+    return pd.concat(out, ignore_index=True)

@@ -136,3 +136,5 @@ MANUAL_NON_EVENTS = {
 WINSORIZE = ["log_assets", "log_float", "roa", "roa_3y", "sales_growth", "liquidity", "leverage", "debt_assets",
              "float_to_book", "float_to_assets", "fcf_assets", "rnd_assets", "capex_assets", "ppe_assets", "log_age",
              "ind_bid_rate_12m", "mkt_bid_rate_12m"]
+# results/cv/selected_params.json as frozen in commit 0b57790 (10 Dec 2026), before any test cohort was scored
+SELECTED_PARAMS_SHA256 = "0315a0c5a9f2afc1ce5ed7cbb2a40c5acb18cb3cc5cc321ca7a94cd1c9dad852"
