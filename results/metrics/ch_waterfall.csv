@@ -1,0 +1,11 @@
+step,firm_years,firms,events
+Datastream firm-years with a fiscal year end,4160,334,
+"primary SIX listing, CH ISIN",3603,275,
+not financial or real estate,2473,193,
+one security per company,2473,193,
+assets > 0,2470,193,
+market cap >= USD 10m,2252,192,
+not in play at F,2227,190,
+no earlier offer,2177,189,
+window observable,2062,188,
+cohorts 2012-2025,1893,180,33

@@ -117,7 +117,10 @@ HOLDCO_TAKEOVERS = {
 # Feature sets (coding-plan §5.3). [P] Palepu-style benchmark, [T] US -> Swiss transfer (fields Datastream has).
 FEATURES_P = ["log_assets", "roa", "sales_growth", "liquidity", "leverage", "gr_mismatch", "float_to_book",
               "ind_bid_rate_12m"]
-FEATURES_T = ["log_assets", "roa", "sales_growth", "liquidity", "leverage", "neg_equity", "loss"]
+# Transfer set, Path A (§7.5): the 7 base variables plus the 5 Worldscope adds. Computed for both countries
+# by features.transfer_features; liquidity = cash + short-term investments on both sides (WC02001 includes them)
+FEATURES_T = ["log_assets", "roa", "sales_growth", "liquidity", "leverage", "loss", "neg_equity",
+              "rnd_assets", "capex_assets", "fcf_assets", "ppe_assets", "div_payer"]
 FEATURES_FULL = FEATURES_P + [
     "log_float", "roa_3y", "debt_assets", "debt_missing", "neg_equity", "float_to_assets", "fcf_assets",
     "rnd_assets", "rnd_missing", "capex_assets", "ppe_assets", "div_payer", "loss", "op_income_is_pretax",
@@ -138,3 +141,11 @@ WINSORIZE = ["log_assets", "log_float", "roa", "roa_3y", "sales_growth", "liquid
              "ind_bid_rate_12m", "mkt_bid_rate_12m"]
 # results/cv/selected_params.json as frozen in commit 0b57790 (10 Dec 2026), before any test cohort was scored
 SELECTED_PARAMS_SHA256 = "0315a0c5a9f2afc1ce5ed7cbb2a40c5acb18cb3cc5cc321ca7a94cd1c9dad852"
+
+# Switzerland (Path A, Datastream/Worldscope export from CEDIF; licensed, never committed)
+CH_DATASTREAM = LICENSED / "ch_datastream_2026-12-09.xlsx"
+CH_REPORT_LAG_MONTHS = 4       # F_ch = fiscal year end + 4 months (no publication dates in the export)
+CH_OFFERS_SNAPSHOT = "2026-12-07"  # takeover.ch scrape date
+CH_RESOLUTION_MONTHS = 9       # in-play: an offer counts as pending for 9 months after announcement
+CH_MIN_MCAP_USD = 10e6         # analogue of the US float >= USD 10m filter
+CH_NAME_ALIASES = {540: "Swiss Steel Holding AG"}  # takeover.ch nr -> Datastream name (Schmolz + Bickenbach, renamed 2020)

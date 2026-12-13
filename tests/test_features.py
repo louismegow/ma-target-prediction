@@ -5,7 +5,7 @@ Author: Lou Megow (ADA 2026). AI assistance: Claude Code (Anthropic), reviewed b
 import numpy as np
 import pandas as pd
 
-from matk import features
+from matk import config, features
 
 
 def test_debt_chain_uses_notes_tags_when_no_long_term_debt_tag():
@@ -40,3 +40,24 @@ def test_gr_mismatch_uses_previous_cohort_medians():
     g = features.gr_mismatch(p)
     # 2013 rows: high growth, low liquidity, high leverage against 2012 medians (0.1, 0.2, 0.5) -> mismatch
     assert g.iloc[3:].eq(1).all()
+
+
+def test_transfer_features_definitions():
+    df = pd.DataFrame({"assets_usd": [2e6, 1e6], "assets": [100.0, 50.0], "liabilities": [60.0, 70.0],
+                       "equity": [40.0, -20.0], "revenue": [110.0, 10.0], "revenue_prev": [100.0, 0.0],
+                       "net_income": [5.0, -2.0], "cash_sti": [10.0, 5.0], "rnd": [np.nan, 1.0],
+                       "capex": [4.0, 1.0], "cfo": [9.0, -1.0], "ppe": [30.0, 10.0], "dividends": [2.0, np.nan]})
+    f = features.transfer_features(df)
+    assert list(f.columns) == config.FEATURES_T
+    assert np.isclose(f.loc[0, "log_assets"], np.log(2e6)) and np.isclose(f.loc[0, "sales_growth"], 0.1)
+    assert np.isnan(f.loc[1, "sales_growth"])                          # prior revenue 0 -> undefined
+    assert f.loc[0, "rnd_assets"] == 0 and f.loc[1, "div_payer"] == 0  # missing R&D / dividends -> 0
+    assert f.loc[1, "neg_equity"] == 1 and f.loc[1, "loss"] == 1
+    assert np.isclose(f.loc[1, "fcf_assets"], -2 / 50)
+
+
+def test_swiss_name_normalisation():
+    from matk import swiss
+    assert swiss.ds_norm("Hügli Holding AG") == swiss.ds_norm("HUGLI HOLDING")
+    assert swiss.ds_norm("Sulzer AG") == swiss.ds_norm("Sulzer 'R'")
+    assert swiss.ds_norm("Absolute Invest AG") == swiss.ds_norm("Absolute Invest (Non-NASDAQ OTC)")

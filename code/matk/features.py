@@ -213,3 +213,26 @@ def build_features(panel, all_fy, values, filings, events, meta):
 def coverage_table(p, cols):
     """Share non-missing per feature and cohort (appendix table)."""
     return p.groupby("cohort")[cols].agg(lambda s: s.notna().mean()).T.round(3)
+
+
+def transfer_features(df):
+    """[T] features for the US→Swiss transfer (coding-plan §7.5), one definition for both countries.
+
+    Expects: assets_usd (USD units), assets, liabilities, equity, revenue, revenue_prev, net_income,
+    cash_sti (cash + short-term investments), rnd, capex, cfo, ppe, dividends.
+    """
+    a = df["assets"].where(df["assets"] > 0)
+    f = pd.DataFrame(index=df.index)
+    f["log_assets"] = np.log(df["assets_usd"].where(df["assets_usd"] > 0))
+    f["roa"] = df["net_income"] / a
+    f["sales_growth"] = df["revenue"] / df["revenue_prev"].where(df["revenue_prev"] > 0) - 1
+    f["liquidity"] = df["cash_sti"] / a
+    f["leverage"] = df["liabilities"] / a
+    f["loss"] = (df["net_income"] < 0).astype(float).where(df["net_income"].notna())
+    f["neg_equity"] = (df["equity"] <= 0).astype(float).where(df["equity"].notna())
+    f["rnd_assets"] = df["rnd"].fillna(0) / a
+    f["capex_assets"] = df["capex"] / a
+    f["fcf_assets"] = (df["cfo"] - df["capex"]) / a
+    f["ppe_assets"] = df["ppe"] / a
+    f["div_payer"] = (df["dividends"].fillna(0) > 0).astype(int)
+    return f[config.FEATURES_T]

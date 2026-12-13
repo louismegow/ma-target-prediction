@@ -48,3 +48,6 @@ paper/*.fls
 *.mp4
 *.mov
 *.m4a
+
+# Swiss panel values derive from licensed LSEG data: never commit them
+data/processed/ch_*
