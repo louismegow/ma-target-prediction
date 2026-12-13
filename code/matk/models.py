@@ -116,9 +116,10 @@ REGISTRY = {
 REGISTRY["hgb_palepu"] = (config.FEATURES_P,) + REGISTRY["hgb"][1:]
 
 
-def make_pipeline(key, params):
+def make_pipeline(key, params, features=None):
+    """Registry model `key` with `params`; `features` overrides its feature list (ablations, transfer)."""
     feats, build, _, impute, scale, _ = REGISTRY[key]
-    return Pipeline(preprocess(feats, impute, scale) + [("model", build(params))])
+    return Pipeline(preprocess(features or feats, impute, scale) + [("model", build(params))])
 
 
 def _fit_score(key, params, cohort, X_tr, y_tr, X_va, y_va):
@@ -162,26 +163,31 @@ def select(cv):
     return out, mean
 
 
-def _fit_predict(key, params, cohort, X_tr, y_tr, X_te):
+def _fit_predict(key, params, cohort, X_tr, y_tr, X_te, features=None):
     t = time.time()
-    s = make_pipeline(key, params).fit(X_tr, y_tr).predict_proba(X_te)[:, 1]
+    s = make_pipeline(key, params, features).fit(X_tr, y_tr).predict_proba(X_te)[:, 1]
     return key, cohort, s, y_tr.mean(), time.time() - t
 
 
-def walk_forward(panel, folds, selected, keys, label="y_bid", log=None, n_jobs=-1):
+def walk_forward(panel, folds, selected, keys, label="y_bid", log=None, n_jobs=-1, features=None, name=None):
     """Refit each model with its frozen params on every walk-forward fold and score the test cohort.
 
-    Returns one row per (model, test firm-year): score and the training base rate of that fold.
+    Rows with a missing label are left out of training (and of the test rows). `features`/`name` run one
+    registry model on another feature list under another name (ablations). Returns one row per
+    (model, test firm-year): score and the training base rate of that fold.
     """
     folds = list(folds)
     out = []
     for key in keys:
-        feats, params = REGISTRY[key][0], selected[key]["params"]
+        feats, params = features or REGISTRY[key][0], selected[key]["params"]
+        known = panel[label].notna().to_numpy()
+        folds_k = [(c, tr & known, te & known) for c, tr, te in folds]
         t = time.time()
         jobs = [delayed(_fit_predict)(key, params, c, panel.loc[tr, feats], panel.loc[tr, label].to_numpy(),
-                                      panel.loc[te, feats]) for c, tr, te in folds]
+                                      panel.loc[te, feats], features) for c, tr, te in folds_k]
         for k, c, s, rate, sec in Parallel(n_jobs=1 if key == "rf" else n_jobs)(jobs):
-            te = dict((f[0], f[2]) for f in folds)[c]
+            k = name or k
+            te = dict((f[0], f[2]) for f in folds_k)[c]
             out.append(panel.loc[te, ["fy_id", "cik", "cohort", label]].assign(
                 model=k, score=s, train_rate=rate, seconds=sec))
         if log:
