@@ -148,4 +148,11 @@ CH_REPORT_LAG_MONTHS = 4       # F_ch = fiscal year end + 4 months (no publicati
 CH_OFFERS_SNAPSHOT = "2026-12-07"  # takeover.ch scrape date
 CH_RESOLUTION_MONTHS = 9       # in-play: an offer counts as pending for 9 months after announcement
 CH_MIN_MCAP_USD = 10e6         # analogue of the US float >= USD 10m filter
-CH_NAME_ALIASES = {540: "Swiss Steel Holding AG"}  # takeover.ch nr -> Datastream name (Schmolz + Bickenbach, renamed 2020)
+CH_NAME_ALIASES = {540: "Swiss Steel Holding AG",  # takeover.ch nr -> Datastream name (Schmolz + Bickenbach, renamed 2020)
+                   468: "Aevis Victoria"}          # Genolier Swiss Medical Network, renamed Aevis (2011 offer: no label effect)
+CH_PRIMARY_OVERRIDE = {"CH0012815459"}  # LifeWatch: SIX primary listing, but the export only has its Frankfurt line
+# Statutory mergers of SIX companies that never reach takeover.ch (SER delisting cross-check, coding-plan §6.1).
+# ISIN -> (announcement date, source). Poenina: ad hoc release of 19 Jan 2022 (merger talks with Burkhalter);
+# merger approved 30/31 May 2022, delisted 30 Jun 2022.
+CH_STATUTORY_MERGERS = {"CH0122527648": ("2022-01-19", "Burkhalter / Poenina ad hoc release, 19 Jan 2022")}
+CH_DEAD_RESOLUTION_MONTHS = 24  # a target delisted within 24 months of the offer counts as in play until delisting

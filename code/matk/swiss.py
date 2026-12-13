@@ -6,6 +6,7 @@ import difflib
 import re
 import unicodedata
 
+import numpy as np
 import pandas as pd
 
 from . import config
@@ -112,7 +113,9 @@ def is_financial(nav):
 
 
 def primary_swiss(nav):
-    return ((nav["exchange"] == "Six Swiss") & nav["isin"].astype(str).str.startswith("CH")).to_numpy()
+    """SIX line with a CH ISIN, plus config.CH_PRIMARY_OVERRIDE (SIX-listed firms exported only via another venue)."""
+    six = (nav["exchange"] == "Six Swiss") & nav["isin"].astype(str).str.startswith("CH")
+    return (six | nav["isin"].isin(config.CH_PRIMARY_OVERRIDE)).to_numpy()
 
 
 def ds_norm(name):
@@ -215,15 +218,25 @@ def build_ch_panel(nav, values, matches, offers, snapshot=config.CH_OFFERS_SNAPS
 
     # labels: offers matched (and confirmed) to a security
     m = matches[matches["in_universe"]].merge(offers[["nr", "announcement_date"]], on="nr", suffixes=("_m", ""))
-    ev = m[["row", "announcement_date"]].assign(row=lambda d: d["row"].astype(int))
+    ev = m[["row", "announcement_date"]].assign(row=lambda d: d["row"].astype(int), source="takeover.ch")
+    row_of = dict(zip(nav["isin"], nav["row"]))
+    extra = pd.DataFrame([{"row": row_of[i], "announcement_date": pd.Timestamp(d), "source": "statutory merger"}
+                          for i, (d, _) in config.CH_STATUTORY_MERGERS.items()])
+    ev = pd.concat([ev, extra], ignore_index=True)
+    # in play until 9 months after the announcement, or until delisting if the target is delisted within 24 months
+    dead = ev["row"].map(nav.set_index("row")["dead_date"])
     ev["resolved"] = ev["announcement_date"] + pd.DateOffset(months=config.CH_RESOLUTION_MONTHS)
+    gone = dead.gt(ev["announcement_date"]) & dead.le(
+        ev["announcement_date"] + pd.DateOffset(months=config.CH_DEAD_RESOLUTION_MONTHS))
+    ev.loc[gone, "resolved"] = np.maximum(ev.loc[gone, "resolved"], dead[gone])
     x = fy[["row", "F"]].reset_index().merge(ev, on="row")
     win = x["announcement_date"].gt(x["F"]) & x["announcement_date"].le(x["F"] + pd.Timedelta(days=365))
     in_play = x["announcement_date"].le(x["F"]) & x["resolved"].gt(x["F"])
-    after = x["resolved"].le(x["F"])  # an earlier offer: the company is gone or controlled; dropped
     fy["y_bid"] = fy.index.isin(x.loc[win, "index"]).astype(int)
+    # Firms stay in the sample after failed, partial or mandatory offers that left them listed (as on the US side);
+    # a firm delisted before F (takeover, merger, insolvency) has no prediction date.
     fy = log("not in play at F", fy[~fy.index.isin(x.loc[in_play, "index"])])
-    fy = log("no earlier offer", fy[~fy.index.isin(x.loc[after & ~win, "index"])])
+    fy = log("listed at F", fy[~fy["dead_date"].lt(fy["F"])])
     fy = log("window observable", fy[fy["F"] + pd.Timedelta(days=365) <= snap])
     fy = log("cohorts 2012-2025", fy[fy["cohort"].between(config.FIRST_COHORT, config.LAST_COHORT)])
     wf = pd.DataFrame(steps)
