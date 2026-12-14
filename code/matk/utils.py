@@ -36,9 +36,13 @@ def get_logger(stage, log_file=None):
 
 
 def git_sha():
+    """HEAD commit; '+dirty' when tracked files differ from it (the code that ran is not exactly that commit)."""
     try:
-        return subprocess.run(["git", "rev-parse", "HEAD"], cwd=config.ROOT,
-                              capture_output=True, text=True, check=True).stdout.strip()
+        sha = subprocess.run(["git", "rev-parse", "HEAD"], cwd=config.ROOT,
+                             capture_output=True, text=True, check=True).stdout.strip()
+        dirty = subprocess.run(["git", "diff", "--quiet", "HEAD", "--", "code", "tests", "requirements.txt"],
+                               cwd=config.ROOT).returncode != 0
+        return sha + ("+dirty" if dirty else "")
     except (OSError, subprocess.CalledProcessError):
         return None
 

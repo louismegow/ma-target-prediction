@@ -1,0 +1,19 @@
+\begin{table}[htbp]
+\centering\small
+\caption{Hand validation of 50 labels against the filings (as sampled, before the fixes).}
+\label{tab:label_validation}
+\resizebox{\linewidth}{!}{\begin{tabular}{lrrrrrr}
+\toprule
+Group & n & Correct & Date off & Wrong & Unclear & Error rate [95\% CI] \\
+\midrule
+event: tender & 10 & 9 & 0 & 0 & 1 & 0\% [0\%, 30\%] \\
+event: proxy & 12 & 7 & 2 & 3 & 0 & 25\% [9\%, 53\%] \\
+event: tender+proxy & 3 & 2 & 0 & 0 & 1 & 0\% [0\%, 66\%] \\
+no event: acquirer S-4 screen & 5 & 5 & 0 & 0 & 0 & 0\% [0\%, 43\%] \\
+event: own S-4 but completed & 5 & 1 & 0 & 3 & 1 & 75\% [30\%, 95\%] \\
+no event: deregistered & 15 & 15 & 0 & 0 & 0 & 0\% [0\%, 20\%] \\
+all event labels & 30 & 19 & 2 & 6 & 3 & 22\% [11\%, 41\%] \\
+\bottomrule
+\end{tabular}}
+\par\smallskip\parbox{0.95\linewidth}{\footnotesize Error rate = wrong / (n $-$ unclear); Wilson 95\% CI. Announcement dates of event rows: median absolute error 1 day, 81\% within 3 days, 90th percentile 6 days, maximum 122 days.}
+\end{table}

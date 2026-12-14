@@ -1,0 +1,19 @@
+\begin{table}[htbp]
+\centering\small
+\caption{Selected hyperparameters (mean PR-AUC over 4 embargoed development folds; 452 fits). Frozen before the test cohorts were scored.}
+\label{tab:tuning}
+\resizebox{\linewidth}{!}{\begin{tabular}{p{2.8cm}p{5.4cm}rr}
+\toprule
+Model & Selected parameters & Dev PR-AUC (SD) & Dev ROC-AUC \\
+\midrule
+Palepu logit & none & 0.062 (0.003) & 0.540 \\
+L1 logit & C=0.3, class\_weight=None & 0.081 (0.013) & 0.618 \\
+Decision tree & max\_depth=5, class\_weight=None & 0.079 (0.005) & 0.607 \\
+Random forest & max\_depth=None, min\_samples\_leaf=20, max\_features=sqrt, class\_weight=balanced\_subsample & 0.101 (0.005) & 0.650 \\
+AdaBoost & learning\_rate=0.2 & 0.093 (0.008) & 0.646 \\
+Gradient boosting & learning\_rate=0.03, max\_leaf\_nodes=31, min\_samples\_leaf=200, l2\_regularization=1.0, class\_weight=balanced & 0.094 (0.009) & 0.637 \\
+Gradient boosting, [P] only & learning\_rate=0.03, max\_leaf\_nodes=15, min\_samples\_leaf=200, l2\_regularization=1.0, class\_weight=None & 0.082 (0.021) & 0.591 \\
+Neural network & hidden=[32], alpha=0.001 & 0.076 (0.011) & 0.584 \\
+\bottomrule
+\end{tabular}}
+\end{table}

@@ -54,7 +54,11 @@ def add_prob(pred, selected):
 
 
 def metrics(pred, label="y_bid"):
-    """Pooled ROC-AUC, PR-AUC, Brier and Brier skill (vs. the training base rate) per model."""
+    """Pooled ROC-AUC, PR-AUC, Brier and Brier skill (vs. the training base rate) per model.
+
+    `brier_raw` uses the model's own scores; `brier` and `brier_skill` use `prob` (prior-corrected for
+    class-weighted models). AdaBoost scores are not probabilities, so its Brier is reported but not meaningful.
+    """
     rows = []
     for m, g in pred.groupby("model", sort=False):
         y, s, p = g[label].to_numpy(), g["score"].to_numpy(), g["prob"].to_numpy()
@@ -62,6 +66,7 @@ def metrics(pred, label="y_bid"):
         rows.append({"model": m, "n": len(g), "positives": int(y.sum()), "base_rate": y.mean(),
                      "roc_auc": roc_auc_score(y, s), "pr_auc": average_precision_score(y, s),
                      "pr_auc_lift": average_precision_score(y, s) / y.mean(),
+                     "brier_raw": brier_score_loss(y, s), "brier_skill_raw": 1 - brier_score_loss(y, s) / ref,
                      "brier": brier_score_loss(y, p), "brier_skill": 1 - brier_score_loss(y, p) / ref})
     return pd.DataFrame(rows).set_index("model")
 
@@ -170,7 +175,7 @@ def bootstrap(pred, B=1000, seed=config.SEED, ref="logit_palepu", frac=0.05, lab
     return pd.DataFrame(rows)
 
 
-def permutation_importance_wf(panel, folds, key, params, n_repeats=5, label="y_bid", seed=config.SEED):
+def permutation_importance_wf(panel, folds, key, params, n_repeats=10, label="y_bid", seed=config.SEED):
     """Permutation importance (drop in test PR-AUC) per walk-forward cohort, averaged over cohorts."""
     from sklearn.inspection import permutation_importance
     from . import models

@@ -1,0 +1,18 @@
+\begin{table}[htbp]
+\centering\small
+\caption{US-trained models scored on SIX-listed Swiss firms (12 transfer features [T]).}
+\label{tab:ch_transfer}
+\resizebox{\linewidth}{!}{\begin{tabular}{llrrrlll}
+\toprule
+Cohorts & Model & Firm-years & Offers & Base rate & ROC-AUC [95\% CI] & PR-AUC [95\% CI] & P@10\% (hits/flagged) \\
+\midrule
+2014--2025 & Logit, [T] & 1,646 & 29 & 1.8\% & 0.474 [0.337, 0.616] & 0.024 [0.013, 0.055] & 0.012 (2/163) \\
+2014--2025 & Gradient boosting, [T] & 1,646 & 29 & 1.8\% & 0.683 [0.590, 0.770] & 0.032 [0.020, 0.055] & 0.025 (4/163) \\
+2021--2025 & Logit, [T] & 691 & 13 & 1.9\% & 0.514 [0.305, 0.722] & 0.027 [0.012, 0.062] & 0.015 (1/68) \\
+2021--2025 & Gradient boosting, [T] & 691 & 13 & 1.9\% & 0.727 [0.589, 0.849] & 0.045 [0.023, 0.102] & 0.029 (2/68) \\
+2014--2025, no mandatory & Logit, [T] & 1,644 & 27 & 1.6\% & 0.454 [0.313, 0.601] & 0.022 [0.012, 0.056] & 0.012 (2/163) \\
+2014--2025, no mandatory & Gradient boosting, [T] & 1,644 & 27 & 1.6\% & 0.665 [0.577, 0.755] & 0.027 [0.017, 0.046] & 0.018 (3/163) \\
+\bottomrule
+\end{tabular}}
+\par\smallskip\parbox{0.95\linewidth}{\footnotesize Firm-clustered bootstrap over ISINs ($B=1000$). Paired ROC-AUC difference, gradient boosting $-$ logit: Swiss 2014-2025: +0.208 [+0.058, +0.361]; Swiss 2021-2025 (US test years): +0.213 [+0.005, +0.436]; Swiss 2014-2025 without mandatory offers: +0.211 [+0.053, +0.374]. Precision rests on a handful of hits and is illustrative only.}
+\end{table}

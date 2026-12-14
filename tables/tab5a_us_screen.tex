@@ -1,0 +1,20 @@
+\begin{table}[htbp]
+\centering\small
+\caption{US walk-forward test: screening and calibration.}
+\label{tab:us_screen}
+\resizebox{\linewidth}{!}{\begin{tabular}{lrrrrr}
+\toprule
+Model & P@1\% & P@5\% (lift) & P@10\% & Brier skill (raw) & Brier skill \\
+\midrule
+Palepu logit & 0.059 & 0.072 (1.43) & 0.069 & +0.000 & +0.000 \\
+L1 logit & 0.085 & 0.081 (1.61) & 0.084 & +0.004 & +0.004 \\
+Decision tree & 0.065 & 0.068 (1.36) & 0.063 & $-$0.001 & $-$0.001 \\
+Random forest & 0.098 & 0.095 (1.90) & 0.088 & $-$1.079 & $-$0.011 \\
+AdaBoost & 0.065 & 0.078 (1.56) & 0.081 & $-$0.789 & $-$0.789 \\
+Gradient boosting & 0.092 & 0.077 (1.53) & 0.082 & $-$3.011 & +0.006 \\
+Gradient boosting, [P] only & 0.065 & 0.077 (1.53) & 0.074 & +0.007 & +0.007 \\
+Neural network & 0.078 & 0.071 (1.40) & 0.071 & $-$0.037 & $-$0.037 \\
+\bottomrule
+\end{tabular}}
+\par\smallskip\parbox{0.95\linewidth}{\footnotesize P@$k$\%: precision among the top $k$\% of each cohort, pooled; lift = precision / base rate. Brier skill against the constant training base rate; raw = model scores as they come, otherwise class-weighted models are prior-corrected first. AdaBoost scores are not probabilities.}
+\end{table}

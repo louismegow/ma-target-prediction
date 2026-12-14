@@ -143,10 +143,14 @@ signal.
   TechTarget 2024, plus the SPAC and holdco rules): disclose.
 - Bid-rate features are biased low in cohort 2012 (universe needs a 10-K ≥ June 2011); training rows only.
 - PP&E coverage drops from ~0.96 (2012–2019) to 0.83–0.88 (2021–2025).
-- Evaluation code to fix (no headline ranking number changes): notebook 05 re-runs tuning before the freeze check
-  (split the test into its own notebook); Brier is reported only after prior correction (§7.3 asks for both; AdaBoost
-  and the balanced random forest are not probabilities); permutation importance uses 5 repeats, not 10;
-  `predictions_us_extra.parquet` has wrong held-out flags; run_meta git SHAs point to the commit before the code.
+- Evaluation code (fixed 14 Dec, no headline number changed): notebook 05 no longer overwrites the frozen
+  parameters (a rerun checks that it reproduces them byte for byte, `reproduces_freeze` in run_meta); raw Brier is
+  reported next to the prior-corrected one (raw Brier skill: rf −1.08, hgb −3.01, ada −0.79); permutation importance
+  uses 10 repeats (ranking correlation with the 5-repeat run 0.99); held-out flags in `predictions_us_extra.parquet`
+  fixed; run_meta marks runs from uncommitted code with `+dirty`. The final run must come from a committed tree.
+- Full rerun on the Mac (14 Dec, 377 s for stages 02–06): data files byte-identical, all test predictions identical,
+  Swiss panel and scores identical to the 13 Dec Linux run. Swiss robustness without mandatory offers added:
+  hgb_T ROC-AUC 0.665 [0.577, 0.755] (27 offers), paired difference vs. logit_T +0.211 [+0.053, +0.374].
 - R2 restricts training and test to float ≥ USD 100m; the §8.4 subset (test only) is a different number (0.071 vs
   0.075 for HGB): label both clearly.
 - Swiss: 4 of the 35 offers are mandatory offers (robustness without them); Actelion 2017 is missing from the export;
