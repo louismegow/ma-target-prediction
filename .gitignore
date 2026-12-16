@@ -51,3 +51,9 @@ paper/*.fls
 
 # Swiss panel values derive from licensed LSEG data: never commit them
 data/processed/ch_*
+# --- working notes (local only) ---
+docs/*
+# --- test outputs ---
+.coverage
+htmlcov/
+*.junit.xml
