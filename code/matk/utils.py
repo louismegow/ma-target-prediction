@@ -6,6 +6,7 @@ import json
 import logging
 import math
 import platform
+import os
 import subprocess
 import sys
 import time
@@ -36,7 +37,12 @@ def get_logger(stage, log_file=None):
 
 
 def git_sha():
-    """HEAD commit; '+dirty' when tracked files differ from it (the code that ran is not exactly that commit)."""
+    """HEAD commit; '+dirty' when tracked files differ from it (the code that ran is not exactly that commit).
+
+    Under run_all.py the value is taken once, before the first stage, because executing the notebooks in place
+    changes them during the run."""
+    if os.environ.get("MATK_RUN_GIT_SHA"):
+        return os.environ["MATK_RUN_GIT_SHA"]
     try:
         sha = subprocess.run(["git", "rev-parse", "HEAD"], cwd=config.ROOT,
                              capture_output=True, text=True, check=True).stdout.strip()

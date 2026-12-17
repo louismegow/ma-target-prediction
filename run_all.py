@@ -10,6 +10,7 @@ data/raw/, 04 and 06 need the licensed Datastream export (data/raw/licensed/, se
 Author: Lou Megow (ADA 2026). AI assistance: Claude Code (Anthropic), reviewed by the author.
 """
 import argparse
+import os
 import subprocess
 import sys
 import time
@@ -51,6 +52,12 @@ def main():
     args = ap.parse_args()
     keys = list(STAGES)
     todo = args.only or keys[keys.index(args.start):]
+    # The notebooks are rewritten in place as they run, so later stages would see a "dirty" tree. Record the
+    # state of the code once, before anything runs, and hand it to every stage (read by matk.utils.git_sha).
+    sys.path.insert(0, str(CODE))
+    from matk import utils
+    os.environ["MATK_RUN_GIT_SHA"] = utils.git_sha() or ""
+    print(f"code at {os.environ['MATK_RUN_GIT_SHA']}")
     t0 = time.time()
     for s in todo:
         run(s)
