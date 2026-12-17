@@ -1,13 +1,13 @@
 {
   "stage": "06_transfer_ch",
-  "timestamp_utc": "2026-12-14T17:02:58+00:00",
-  "git_sha": "35eec7fb62116253ee4ab8309f013d7ff2c7aab5+dirty",
+  "timestamp_utc": "2026-12-17T13:56:14+00:00",
+  "git_sha": "d8a39319bec68fae27ca7a3d826b82c34fb011e9",
   "rows": {
     "ch_scored": 1646,
     "ch_events": 29,
     "us_scored": 15304
   },
-  "seconds": 23.5,
+  "seconds": 21.6,
   "platform": "macOS-15.6-arm64-arm-64bit",
   "python": "3.12.16",
   "packages": {

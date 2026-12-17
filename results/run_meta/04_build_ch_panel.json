@@ -1,14 +1,14 @@
 {
   "stage": "04_build_ch_panel",
-  "timestamp_utc": "2026-12-14T16:57:39+00:00",
-  "git_sha": "35eec7fb62116253ee4ab8309f013d7ff2c7aab5+dirty",
+  "timestamp_utc": "2026-12-17T13:32:15+00:00",
+  "git_sha": "d8a39319bec68fae27ca7a3d826b82c34fb011e9",
   "rows": {
     "securities": 716,
     "offers_2011": 72,
     "panel": 1940,
     "events": 35
   },
-  "seconds": 0.9,
+  "seconds": 1.1,
   "platform": "macOS-15.6-arm64-arm-64bit",
   "python": "3.12.16",
   "packages": {

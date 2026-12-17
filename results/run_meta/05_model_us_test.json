@@ -1,12 +1,12 @@
 {
   "stage": "05_model_us_test",
-  "timestamp_utc": "2026-12-14T17:00:11+00:00",
-  "git_sha": "35eec7fb62116253ee4ab8309f013d7ff2c7aab5+dirty",
+  "timestamp_utc": "2026-12-17T13:34:54+00:00",
+  "git_sha": "d8a39319bec68fae27ca7a3d826b82c34fb011e9",
   "rows": {
     "predictions": 122432,
     "test_firm_years": 15304
   },
-  "seconds": 39.5,
+  "seconds": 40.0,
   "platform": "macOS-15.6-arm64-arm-64bit",
   "python": "3.12.16",
   "packages": {
