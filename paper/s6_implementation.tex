@@ -1,0 +1,30 @@
+\section{The implementation}
+\label{sec:impl}
+
+\subsection{Software and code structure}
+The project is written in Python 3.12 with pinned libraries: pandas 3.1.2, NumPy 2.5.5 and pyarrow 26.0.1 for the
+data, scikit-learn 1.9.1 for all models, matplotlib 3.11.2 for the figures, openpyxl 3.1.5 for the Datastream
+export, and requests 2.34.2 with Beautiful Soup 4.15.0 for the takeover.ch scraper. Shared code lives in the
+package \texttt{code/matk}, with one module per step: SEC extraction, labels, panel, features, splits, models,
+evaluation, the Swiss panel and the transfer test. \texttt{config} keeps every path, date window, threshold and
+the seed in one place.
+
+\subsection{Pipeline}
+The analysis runs as a sequence of Jupyter notebooks (\cref{tab:stages}). \texttt{run\_all.py} executes them in
+order, each in a fresh kernel, and each writes a run record (time, git commit, package versions, row counts) to
+\texttt{results/run\_meta/}. The whole pipeline from the raw SEC files takes about six minutes on a laptop. Two small scripts make the results easy to inspect: \texttt{main.py} reruns the pipeline (or, with \texttt{--quick}, only reads the committed outputs) and prints the headline results, and \texttt{app.py} is a Streamlit dashboard of the committed results that fits no model.
+
+\subsection{Tests}
+The \texttt{tests} folder holds 23 \texttt{pytest} tests, all passing. Unit tests check the SEC extraction, the
+label rules on known deals (e.g.\ the Twitter merger, Exxon as an acquirer) and the feature formulas. A leakage
+test draws 300 random firm-years from the real panel, recomputes every date-based feature with a plain loop over
+filings and events dated strictly before $F$, and compares the result with the vectorised features.
+
+\subsection{Reproducibility}
+The seed is passed to every model, the bootstrap and the validation sample, and held-out firms are chosen by a
+hash of the CIK, so they do not depend on data order. The tuned hyperparameters were frozen in
+\path{results/cv/selected_params.json} at commit \texttt{0b57790}, before any test cohort was scored, and
+notebooks 05, 05b and 06 stop unless the file matches its recorded SHA-256 hash. Stages 03, 05, 05b and 07 run from
+the repository alone, since the outputs of stage 02 are committed; stage 02 needs the public SEC bulk downloads.
+Stages 04 and 06 need the licensed Datastream export; without it they are skipped and stage 07 reads their
+committed aggregate results.

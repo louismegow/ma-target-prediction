@@ -1,0 +1,78 @@
+\section{The methodology applied}
+\label{sec:method}
+
+\subsection{Prediction task}
+The unit of observation is a firm-year, anchored at the filing date $F$ of a firm's 10-K; the cohort is the
+calendar year of $F$. The target is $y_{\text{bid}}=1$ if a takeover bid for the firm is announced in
+$(F, F+12\text{ months}]$. Accounting variables are as first reported in that 10-K, and every other variable uses only
+filings and events dated strictly before $F$.
+
+\subsection{Feature sets}
+I use three feature sets (\cref{app:features}). The Palepu set [P] has eight variables in the spirit of
+\cite{palepu1986}, including the bid rate in the firm's two-digit SIC industry. The full set has 39 variables: it
+adds further ratios, missing-value flags, firm age, the market-wide bid rate, SIC-division dummies,
+\texttt{prior\_bid\_3y} and five EDGAR footprint variables [F]. \texttt{prior\_bid\_3y} flags a bid announced in
+the three years before $F$ and resolved before it; since firms with completed or live deals are already dropped,
+this is in practice a failed or withdrawn earlier bid. The transfer set [T] has twelve accounting variables that
+can be built the same way from SEC data and from Datastream/Worldscope.
+
+\subsection{Models}
+The benchmark, the Palepu logit, is an unpenalised logit on [P] plus SIC-division dummies. Against it I fit an
+L1-penalised logit, a decision tree, a random forest, AdaBoost, histogram gradient boosting (HGB) and a small
+multilayer perceptron on the full set, and HGB on [P] alone. All preprocessing is fitted on the training fold only.
+
+\subsection{Validation design}
+About 20\% of firms are set aside by a fixed hash of their CIK; they are never used for training or tuning and
+appear only in the test cohorts. Tuning uses four development folds: for validation cohort
+$v \in \{2016,\dots,2019\}$ a model is trained on cohorts $2012,\dots,v-2$ and scored on $v$. The one-year embargo
+exists because cohort $v-1$'s label is not yet observed when cohort $v$ files. Every configuration in
+\cref{app:hyper} is fitted on every fold (452 fits), and I keep the one with the highest mean PR-AUC. The selected
+parameters were frozen in commit \texttt{0b57790} before any test cohort was scored; the test, evaluation and
+transfer notebooks check the SHA-256 hash of that file before they run.
+
+The test is walk-forward over cohorts 2021--2025: for test cohort $Y$, each model is refitted with its frozen
+parameters on non-held-out firm-years of cohorts $2012,\dots,Y-2$ and scores every firm-year of $Y$, held-out firms
+included.
+
+\subsection{Evaluation}
+At a base rate of about 5\%, ROC-AUC can look fine while the top of the ranking is mostly non-targets, so
+the primary metric is the area under the precision-recall curve, computed as average precision. With precision
+$P_n$ and recall $R_n$ at the $n$-th threshold,
+\begin{equation}
+  \text{PR-AUC} = \sum_n (R_n - R_{n-1})\,P_n ,
+\end{equation}
+whose no-skill value is the base rate. ROC-AUC is reported next to it. For the business reading, in each test cohort
+the top $k$\% of firms by score are flagged, hits are pooled over cohorts, and
+\begin{equation}
+  \text{hit rate}_k = \frac{\text{bids among flagged firms}}{\text{flagged firms}}, \qquad
+  \text{lift}_k = \frac{\text{hit rate}_k}{\text{base rate}} .
+\end{equation}
+Calibration is measured by the Brier skill score against a constant forecast equal to the training base rate $\pi$,
+$\text{BSS} = 1 - \text{BS}_{\text{model}} / \text{BS}_{\pi}$. Class-weighted models produce scores calibrated to
+a balanced sample, so I first map their score $s$ back to the base rate \cite{king2001}:
+\begin{equation}
+  \tilde p = \frac{o}{1+o}, \qquad o = \frac{s}{1-s}\cdot\frac{\pi}{1-\pi} .
+\end{equation}
+This changes calibration only, never the ranking.
+
+Uncertainty comes from a firm-clustered bootstrap ($B=1000$ draws of CIKs) with percentile 95\% intervals, and
+model comparisons use paired differences on the same draws. The intervals hold the fitted models fixed (they
+reflect sampling of test firms, not refitting) and are not adjusted for multiple comparisons.
+
+To separate the sources of any gain over the Palepu logit I use a $2\times2$ design: logit versus boosting, crossed
+with [P] versus the full set. Row differences measure nonlinearity, column differences information. The cells are
+not perfectly matched: the Palepu logit includes SIC-division dummies that HGB on [P] does not, and the full-feature
+logit is L1-penalised and tuned while the Palepu logit is not. Both favour the logits, so they work against finding
+a nonlinearity gain. A further ablation refits HGB without the footprint variables. Two robustness runs refit HGB
+and the Palepu logit with the frozen parameters: R1 uses completed deals as the label (with a two-year embargo) and
+R2 keeps only firms with a public float of at least USD 100 million. Permutation importance of HGB is the drop in
+test PR-AUC when one feature is shuffled (10 repeats per cohort); I treat it as indicative only.
+
+\subsection{Swiss transfer design}
+Two US-trained models use the
+[T] variables to rank SIX-listed Swiss firms: \texttt{hgb\_T}, with the frozen HGB parameters, and \texttt{logit\_T}, an unpenalised logit without
+industry dummies. A Swiss firm-year of cohort $Y$ is scored by the US model trained up to $Y-2$, as in the US test;
+no Swiss observation is used for fitting, and cohorts 2014--2025 can be scored. With 29 offers and a base rate under
+2\%, PR-AUC is very noisy, so ROC-AUC is the primary metric, with the top-10\% screen as the business reading and
+intervals clustered on ISIN. Running the same [T] models on the US test cohorts separates the cost of fewer
+variables from the cost of changing country.

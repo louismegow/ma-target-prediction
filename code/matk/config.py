@@ -36,7 +36,7 @@ S4_WINDOW = (-180, 60)
 MIN_FLOAT_USD = 10e6
 EXCLUDE_SIC = [(6000, 6999), (9995, 9995)]  # financials, non-operating shells
 
-# SEC forms kept in stage 02 (coding-plan §4.2)
+# SEC forms kept in stage 02
 TENDER_DOCS = {"SC TO-T", "SC TO-T/A", "SC 14D9", "SC 14D9/A", "SC14D9C"}
 TENDER_COMM = {"SC TO-C"}
 SELF_TENDER = {"SC TO-I", "SC TO-I/A", "SC13E4F"}
@@ -55,7 +55,7 @@ EIGHT_K_ITEMS = {"1.01", "3.01", "5.01", "5.02"}
 FILINGS_FROM = "2009-01-01"
 UNIVERSE_10K_FROM = "2011-06-01"
 
-# XBRL tag chains (coding-plan §5.2): variable -> (rule, us-gaap tags). Rules are applied in panel.py;
+# XBRL tag chains: variable -> (rule, us-gaap tags). Rules are applied in panel.py;
 # stage 02 only extracts the raw tags.
 TAGS = {
     "assets": ("first", ["Assets", "LiabilitiesAndStockholdersEquity"]),
@@ -114,11 +114,12 @@ HOLDCO_TAKEOVERS = {
     "0001193125-16-655849": None,          # Parkway Properties: merged into Cousins (REIT, filtered anyway)
 }
 
-# Feature sets (coding-plan §5.3). [P] Palepu-style benchmark, [T] US -> Swiss transfer (fields Datastream has).
+# Feature sets. [P] Palepu-style benchmark, [T] US -> Swiss transfer (fields Datastream has).
 FEATURES_P = ["log_assets", "roa", "sales_growth", "liquidity", "leverage", "gr_mismatch", "float_to_book",
               "ind_bid_rate_12m"]
-# Transfer set, Path A (§7.5): the 7 base variables plus the 5 Worldscope adds. Computed for both countries
-# by features.transfer_features; liquidity = cash + short-term investments on both sides (WC02001 includes them)
+# Transfer set, Path A: the 7 base variables plus the 5 Worldscope adds. Swiss values come from
+# features.transfer_features, US values from features.ratios (same formulas, separate function).
+# Liquidity = cash + short-term investments on both sides (WC02001 includes them).
 FEATURES_T = ["log_assets", "roa", "sales_growth", "liquidity", "leverage", "loss", "neg_equity",
               "rnd_assets", "capex_assets", "fcf_assets", "ppe_assets", "div_payer"]
 FEATURES_FULL = FEATURES_P + [
@@ -151,7 +152,7 @@ CH_MIN_MCAP_USD = 10e6         # analogue of the US float >= USD 10m filter
 CH_NAME_ALIASES = {540: "Swiss Steel Holding AG",  # takeover.ch nr -> Datastream name (Schmolz + Bickenbach, renamed 2020)
                    468: "Aevis Victoria"}          # Genolier Swiss Medical Network, renamed Aevis (2011 offer: no label effect)
 CH_PRIMARY_OVERRIDE = {"CH0012815459"}  # LifeWatch: SIX primary listing, but the export only has its Frankfurt line
-# Statutory mergers of SIX companies that never reach takeover.ch (SER delisting cross-check, coding-plan §6.1).
+# Statutory mergers of SIX companies that never reach takeover.ch (SER delisting cross-check).
 # ISIN -> (announcement date, source). Poenina: ad hoc release of 19 Jan 2022 (merger talks with Burkhalter);
 # merger approved 30/31 May 2022, delisted 30 Jun 2022.
 CH_STATUTORY_MERGERS = {"CH0122527648": ("2022-01-19", "Burkhalter / Poenina ad hoc release, 19 Jan 2022")}

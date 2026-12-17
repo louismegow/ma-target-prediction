@@ -1,4 +1,4 @@
-"""Swiss takeover offers: loading and pre-use checks (coding-plan §6.1).
+"""Swiss takeover offers: loading and pre-use checks.
 
 Author: Lou Megow (ADA 2026). AI assistance: Claude Code (Anthropic), reviewed by the author.
 """
@@ -131,7 +131,7 @@ def match_offers(offers, nav, ser, cutoff=0.85, aliases=None):
 
     Routes, in order: hand alias (renamed companies), exact normalised name, SER delisting issuer -> ISIN, fuzzy
     name. `in_universe` says whether the matched security is in the Swiss panel universe (SIX line, CH ISIN, not
-    financial). Every row is for manual checking (columns verdict/correct_isin/note).
+    financial). The columns verdict/correct_isin/note are left empty (placeholders, not filled in).
     """
     aliases = aliases or {}
     cand = nav[nav["isin"].astype(str).str.startswith("CH")].copy()

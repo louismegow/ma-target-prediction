@@ -1,0 +1,78 @@
+\section{Feature definitions}
+\label[appendix]{app:features}
+
+\Cref{tab:features_a,tab:features_b} define every model variable. Accounting values are taken from the XBRL data
+of the 10-K filed at $F$ as first reported; when a tag is missing, the next tag in a fixed fallback chain is used.
+All event and filing counts use filings dated strictly before $F$. Ratios to assets are missing when total assets
+are not positive. The set column shows membership: P is the Palepu set, T the transfer set, F the EDGAR footprint;
+every variable is in the full set of 39. Industry codes (and the entity-type and SPAC flags used to build the
+sample) are the current values in EDGAR, not point-in-time values.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Feature definitions, part 1: accounting and market variables.}
+\label{tab:features_a}
+\begin{tabular}{p{3.1cm}p{0.8cm}>{\raggedright\arraybackslash}p{7.6cm}}
+\toprule
+Variable & Set & Definition \\
+\midrule
+log\_assets & P, T & $\ln$ total assets (USD; Swiss values converted to USD) \\
+roa & P, T & Net income / total assets \\
+sales\_growth & P, T & Revenue / prior-year revenue $-1$ (prior year from the same 10-K) \\
+liquidity & P, T & (Cash + short-term investments) / total assets \\
+leverage & P, T & Total liabilities / total assets \\
+gr\_mismatch & P & 1 if sales growth above, liquidity below and leverage above the previous cohort's medians, or
+the reverse on all three (Palepu's growth-resource mismatch) \\
+float\_to\_book & P & Public float (10-K cover page) / book equity; missing if equity $\le 0$ \\
+log\_float & & $\ln$ public float \\
+float\_to\_assets & & Public float / total assets \\
+roa\_3y & & Mean ROA over this and up to two previous 10-Ks \\
+debt\_assets & & (Long-term debt + short-term borrowings) / total assets \\
+debt\_missing & & 1 if no long-term debt tag is reported \\
+neg\_equity & T & 1 if book equity $\le 0$ \\
+fcf\_assets & T & (Operating cash flow $-$ capital expenditure) / total assets \\
+rnd\_assets & T & R\&D expense / total assets (missing R\&D counted as 0) \\
+rnd\_missing & & 1 if no R\&D tag is reported \\
+capex\_assets & T & Capital expenditure / total assets \\
+ppe\_assets & T & Net property, plant and equipment / total assets \\
+div\_payer & T & 1 if dividends paid $> 0$ \\
+loss & T & 1 if net income $< 0$ \\
+op\_income\_is\_pretax & & 1 if operating income is not tagged and pre-tax income is used in its place \\
+log\_age & & $\ln(1+a)$, where $a$ is the number of years since the firm's first EDGAR filing \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Feature definitions, part 2: bid activity, EDGAR footprint and industry.}
+\label{tab:features_b}
+\begin{tabular}{p{3.1cm}p{0.8cm}>{\raggedright\arraybackslash}p{7.6cm}}
+\toprule
+Variable & Set & Definition \\
+\midrule
+ind\_bid\_rate\_12m & P & Deal clusters at other non-financial firms of the same two-digit SIC code with a first
+document in $[F-365\text{ days}, F)$, divided by the 10-Ks those firms filed in the same window \\
+mkt\_bid\_rate\_12m & & The same rate over all non-financial firms \\
+prior\_bid\_3y & & 1 if a bid for the firm was announced in the three years before $F$ and resolved before $F$;
+because firms with completed or live deals are dropped, this is a failed or withdrawn earlier bid \\
+block\_13g\_12m & F & $\ln(1+n)$, where $n$ is the number of Schedule 13G filings and amendments on the firm in the 12 months before $F$ \\
+activist\_13d\_12m & F & Number of initial Schedule 13D filings on the firm in the 12 months before $F$ \\
+proxy\_fight\_24m & F & 1 if dissident proxy material (DFAN14A) was filed in the 24 months before $F$ \\
+exec\_turnover\_12m & F & Number of 8-Ks with item 5.02 (officer or director changes) in the 12 months before $F$ \\
+late\_filer\_24m & F & 1 if the firm filed a late-filing notice (NT 10-K) in the 24 months before $F$ \\
+sic\_div\_A \dots{} sic\_div\_J & & Nine SIC-division dummies from the current EDGAR SIC code: A (01--09), B
+(10--14), C (15--17), D (20--39), E (40--49), F (50--51), G (52--59), I (70--89), J (91--99); division H
+(finance) is excluded from the sample \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\Cref{tab:importance} lists the permutation importance of gradient boosting on the test cohorts for the twelve
+variables with the largest mean effect. The drops in PR-AUC are small, at most a few thousandths against a test
+PR-AUC of 0.072 for the model itself, and for seven of the twelve variables the standard deviation across the five cohorts is larger
+than the mean. Correlated variables (size, float and age, for example) also share their importance, so shuffling
+one understates what the group contributes. I read the table as indicative only: size, age, float and the
+three-year profitability record carry most of what the model uses, and no single variable dominates.
+
+\input{../tables/taba1_importance}

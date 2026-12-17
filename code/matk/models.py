@@ -1,4 +1,4 @@
-"""Model registry, preprocessing pipelines and dev-CV tuning (coding-plan §5.5, §7.2-7.3).
+"""Model registry, preprocessing pipelines and dev-CV tuning.
 
 Only long-established scikit-learn API. Preprocessing is fitted inside each Pipeline, i.e. on the training fold.
 

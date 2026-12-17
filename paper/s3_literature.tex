@@ -1,0 +1,56 @@
+\section{The research question and the relevant literature}
+\label{sec:lit}
+
+\subsection{The research question}
+The unit of analysis is a firm-year. For each US listed, non-financial firm that files a 10-K, I ask whether the
+firm becomes the subject of a takeover bid in the 365 days after the filing date, using only information that was
+public on that date. A bid counts whether or not the deal is later completed, because the user of a screen cares
+about the approach itself. The question is whether models fitted on earlier cohorts rank later cohorts so that
+bids concentrate at the top, and whether flexible machine learning models do this better than the
+logit of \cite{palepu1986}. For Switzerland, I ask whether the relation learned in the US carries over to a
+smaller market with different takeover law.
+
+\subsection{Takeover prediction with firm characteristics}
+\cite{palepu1986} is the starting point of the modern literature. It showed that earlier discriminant and logit
+studies, which matched each target with one or a few non-targets and tested on such samples, overstated their
+accuracy and used arbitrary cut-offs. Palepu estimated a logit corrected for the sampling scheme, with variables
+derived from takeover hypotheses (inefficient management, a growth-resources imbalance, industry disturbances,
+size, market-to-book and price-earnings), and tested it on firms that resemble the population. The model explains
+but barely predicts: in a realistic population it produces many false positives, and a portfolio of predicted
+targets earns no abnormal returns.
+
+Later studies extended the variable set. \cite{ambrose1992} add ownership and takeover defences and find that bid
+probability rises with tangible assets and falls with firm size. \cite{barnes1999} tests industry-relative ratios
+on UK targets; the models beat chance, but not by enough to earn excess returns, and \cite{powell2001} reaches the
+same conclusion. \cite{powell2004} separates hostile from friendly bids, and \cite{brar2009} add momentum, trading
+volume and sentiment for European deals. \cite{dejong2020} find that the characteristics of Dutch targets changed
+over 1961--2008, a warning for any model estimated in one period and applied in another.
+
+A second strand links takeover likelihood to stock returns. \cite{cremers2009} show that a factor formed on
+estimated takeover likelihood helps explain the cross-section of equity returns. \cite{danbolt2016} explain why
+portfolios of predicted targets disappoint: the models time bids poorly, and targets share characteristics with
+distressed firms. \cite{tunyi2021} reviews fifty years of this research and concludes that targets can be
+predicted only with limited accuracy. I do not study returns, but this strand sets the realistic benchmark: a
+modest lift at the top of the list.
+
+\subsection{Machine learning methods and evaluation}
+The lasso \cite{tibshirani1996} sets weak logit coefficients to zero, which helps when many correlated filing
+variables enter together. Random forests \cite{breiman2001} average decorrelated trees, while AdaBoost
+\cite{freund1997} and gradient boosting \cite{friedman2001,ke2017} build trees sequentially; I use the
+scikit-learn implementations \cite{pedregosa2011}. In finance, \cite{gu2020} show that trees and neural networks
+improve return prediction mainly by capturing nonlinear interactions; my $2\times2$ design asks the same question
+for takeover prediction. \cite{mullainathan2017} stress that these methods solve prediction rather than
+estimation problems, which is why I read feature importance as indicative only.
+
+With rare positives, the choice of metric matters. A higher ROC-AUC does not imply a higher PR-AUC
+\cite{davis2006}, and precision-recall plots are more informative than ROC plots on imbalanced data
+\cite{saito2015}. With a base rate of about 5\%, PR-AUC and the top-5\% hit rate correspond most closely to the
+use of a screen, so they are the primary metrics, with ROC-AUC alongside. Confidence intervals come from
+a bootstrap \cite{efron1993} that resamples firms rather than firm-years.
+
+\subsection{What is missing}
+Most takeover prediction studies rely on commercial deal databases, evaluate models on a single holdout period,
+and compare variable sets within one model class. Machine learning studies of target prediction are mostly working
+papers, and I found no published study that predicts takeover offers for Swiss listed firms. This
+paper adds a public label source, a frozen tuning protocol with a multi-year walk-forward test, a decomposition of
+the gain over the Palepu benchmark, and a cross-country transfer test.

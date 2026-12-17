@@ -1,0 +1,30 @@
+\section{Hyperparameters}
+\label[appendix]{app:hyper}
+
+The grids are deliberately small. The L1 logit searches the inverse penalty $C \in \{0.01, 0.03, 0.1, 0.3, 1\}$
+and class weighting (none or balanced), 10 configurations. The decision tree searches depth $\{3, 4, 5\}$ and class
+weighting, with at least 200 firm-years per leaf (6 configurations). The random forest has 300 trees and searches
+depth $\{6, 10, \text{unlimited}\}$, minimum leaf size $\{20, 100\}$, features per split (square root or 30\%) and
+class weighting (24 configurations). AdaBoost uses 300 depth-2 trees and searches the learning rate $\{0.05,
+0.2\}$. Gradient boosting (HGB) runs up to 600 iterations with early stopping on an internal 15\% validation split
+and searches the learning rate $\{0.03, 0.1\}$, maximum leaves $\{15, 31\}$, minimum leaf size $\{50, 200\}$, L2
+penalty $\{0, 1\}$ and class weighting (32 configurations); HGB on the [P] variables uses the same grid. The
+network searches one hidden layer of 32 units or two of 64 and 32, and the L2 penalty $\alpha \in \{10^{-4},
+10^{-3}, 10^{-2}\}$, with early stopping. The Palepu logit has no tuning parameter. In total 113 configurations
+were each fitted on the four development folds, 452 fits.
+
+For each model the configuration with the highest mean PR-AUC over the validation cohorts 2016--2019 was selected;
+exact ties would have gone to the simpler configuration, but none occurred among the selected ones. \Cref{tab:tuning}
+shows the selected values with their mean development PR-AUC, its standard deviation across folds, and the mean
+development ROC-AUC. The selection was saved to a parameter file (\texttt{selected\_params.json}) and frozen in commit
+\texttt{0b57790} before any test cohort was scored. The SHA-256 hash of that file is stored in the code, and the
+test, evaluation and transfer notebooks stop if the file differs from the frozen version. The two transfer models
+reuse these values: \texttt{hgb\_T} the HGB configuration and \texttt{logit\_T} the unpenalised logit.
+
+Two features of the selection are worth noting. Class weighting was chosen for the random forest and HGB on the full
+set, but not for the logit, the tree or HGB on [P], so balanced weights are not uniformly helpful at a 5\% base
+rate. And the development PR-AUC values are higher than those in the test cohorts (\cref{tab:us_test}), partly
+because the base rate was somewhat higher in the development cohorts and partly because the same folds were used to
+pick the best configuration, which flatters it.
+
+\input{../tables/tab4_tuning}

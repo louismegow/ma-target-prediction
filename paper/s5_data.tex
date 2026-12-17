@@ -1,0 +1,69 @@
+\section{The data set: its source, and how it was cleaned}
+\label{sec:data}
+
+\subsection{Sources}
+The US data come from the SEC's EDGAR bulk files (snapshot of 4 December 2026). The \emph{submissions} file gives
+each registrant's entity type, SIC code and filing history; the \emph{companyfacts} file gives the XBRL facts
+of each filing. The universe is every firm with
+a companyfacts file and at least one 10-K filed from June 2011: 14,436 firms. Swiss public tender offers come from
+the Swiss Takeover Board (takeover.ch, scraped on 7 December 2026; 72 offers since 2011), linked to securities
+through SIX issuer and SIX Exchange Regulation (SER) delisting lists. Swiss financial statements
+and market values come from LSEG Datastream (Worldscope fields) through CEDIF at the University of Lausanne: 716
+Swiss equities, 470 of them dead. This file is licensed and not redistributed.
+
+\subsection{The US bid label}
+The label uses filing metadata only. Target-side deal documents are third-party tender
+offer filings (SC TO-T, SC 14D9) under the target's file number, merger proxies and information statements
+(PREM14A, DEFM14A, PREM14C, DEFM14C) and going-private schedules (SC 13E3). Documents of one firm at most 180 days
+apart form one cluster. The announcement date starts at the first
+document and moves back to the earliest deal communication (SC TO-C, SC 14D9-C, subject-side Form 425) in the
+90 days before it, then to the latest 8-K item 1.01 (material agreement) in the 90 days before that. A cluster is
+a bid if it has a tender offer document, or a merger proxy without an own S-4 filed near it; with an own S-4 (usually
+the acquirer) a cluster counts only if the firm deregisters (Form 15 or 25) or reports a change in
+control (8-K item 5.01) within 18 months. Of 4,807 clusters, 4,114 are bids. Each bid goes to the firm's last
+10-K filed strictly before the announcement, if that is within 365 days.
+
+\subsection{Firm-year universe}
+\Cref{tab:us_waterfall} follows the sample from all 10-Ks to the panel. I drop catch-up 10-Ks, non-operating
+entities, financials (SIC 6000--6999), and shells and SPACs that still hold their
+trust account, and require positive XBRL assets and a public float of at least USD 10 million. Firm-years whose 10-K was filed while a deal
+was live or after a completed takeover are removed, and the label window must have closed by the snapshot. The panel holds 42,811 firm-years of 6,810 firms with 2,179
+bids.
+
+\input{../tables/tab1_us_waterfall}
+
+\subsection{Label validation}
+I checked 50 labels by hand on EDGAR (\cref{tab:label_validation}). The 20 no-event cases were all correct. Of
+30 event labels, 6 were wrong and 3 unclear: an error rate of 22\% among the 27 clear cases (Wilson 95\% CI [11\%, 41\%]). The wrong cases
+were SPAC acquisitions, holding-company reorganisations and one asset sale; two unclear cases were partial
+tenders. I then added rules excluding these. The fixes were built on the same 50
+cases after the error rate was measured, and it has not been re-measured: 22\% describes the first version of the
+rules, not the current one.
+
+\input{../tables/tab2_label_validation}
+
+Dates are mostly accurate (median absolute error one day, 81\% within three days), but two of 21 were about four
+months late. About 1\% of positives have an announcement date from a late deal document (some 10-Ks were filed
+after the deal was public); I leave them uncorrected.
+
+\subsection{Cleaning and coverage}
+Accounting values are matched to the 10-K filed at $F$ by accession number, so each is the figure first
+reported. Implausible public float values (non-positive, above 1,000 or below $10^{-4}$ times assets, or a
+500-fold jump with stable assets) are set to missing. Winsorisation is done on training folds only. Size, ROA, liquidity and leverage are present in at least 98\% of
+firm-years in every cohort; the debt ratio is the weakest (54--66\%) and enters only the full set. Descriptive statistics (\cref{tab:descriptives}) and the bid rate per cohort (\cref{fig:base_rates})
+are in \cref{app:additional}: targets are less profitable and cheaper relative to book, but no single
+variable separates them well; the US bid rate is stable at 4.4--6.5\% per cohort.
+
+\subsection{The Swiss panel}
+Datastream has no publication dates, so $F$ is the fiscal year end plus four months (the SIX reporting
+deadline). I keep primary SIX listings with a Swiss ISIN, drop financial and real estate firms, require
+positive assets and a market value of at least USD 10 million, and drop firm-years in play or no longer listed
+at $F$ (\cref{tab:ch_waterfall} in \cref{app:additional}). Offers are matched to ISINs by exact normalised name
+(55 of 72), the SER delisting list (3), name prefix or fuzzy matching (5) and a hand alias for two renamed firms;
+7 stay unmatched. Not every rule-based match was checked by hand. The panel has 1,940 firm-years
+(2012--2025) with 35 offers, a base rate of 1.8\%. The transfer test scores the cohorts 2014--2025 (\cref{sec:method}): 1,646 firm-years with 29 offers. Three caveats apply: Actelion (2017) is missing from the
+export, a data gap; Swiss net income is before extraordinary items; and Worldscope may hold restated rather than
+first-reported figures.
+
+Finally, the SIC code, entity type and SPAC flags are current EDGAR values, not values at each filing date, which
+affects the financial filter and the industry variables.

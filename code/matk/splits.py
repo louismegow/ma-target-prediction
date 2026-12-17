@@ -1,4 +1,4 @@
-"""Sample splits (coding-plan §7.1): held-out firms, embargoed dev folds, walk-forward test folds.
+"""Sample splits: held-out firms, embargoed dev folds, walk-forward test folds.
 
 Author: Lou Megow (ADA 2026). AI assistance: Claude Code (Anthropic), reviewed by the author.
 """

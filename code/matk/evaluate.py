@@ -1,4 +1,4 @@
-"""Test-set evaluation (coding-plan §8): metrics, within-cohort top-k, firm-clustered bootstrap, calibration.
+"""Test-set evaluation: metrics, within-cohort top-k, firm-clustered bootstrap, calibration.
 
 Author: Lou Megow (ADA 2026). AI assistance: Claude Code (Anthropic), reviewed by the author.
 """

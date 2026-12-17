@@ -1,4 +1,4 @@
-"""Label rules on five worked cases (coding-plan §4.9) plus one synthetic case for the keep rule.
+"""Label rules on five worked cases plus one synthetic case for the keep rule.
 
 Author: Lou Megow (ADA 2026). AI assistance: Claude Code (Anthropic), reviewed by the author.
 """

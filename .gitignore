@@ -44,6 +44,9 @@ paper/*.blg
 paper/*.synctex.gz
 paper/*.fdb_latexmk
 paper/*.fls
+paper/*.thm
+paper/*.toc
+paper/facts.md
 # --- large media: link instead (Req. 4.2d) ---
 *.mp4
 *.mov

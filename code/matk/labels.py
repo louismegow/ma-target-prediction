@@ -1,4 +1,4 @@
-"""Target-side deal events from SEC filing metadata (coding-plan §4.3-4.5).
+"""Target-side deal events from SEC filing metadata.
 
 Pipeline: deal_documents -> cluster_events -> refine_announcement_date -> flag_acquirer_s4
 -> add_completion -> finalize_events. build_events runs all of it on the stage-02 filings table.
@@ -255,7 +255,7 @@ def build_events(fil, snapshot_date, meta=None):
 
 
 def assign_labels(fy, events, snapshot_date, horizon_days=config.HORIZON_DAYS, buffer_days=config.DOC_LAG_BUFFER_DAYS):
-    """Label firm-years (coding-plan §4.6). fy needs fy_id, cik, F (from panel.build_firm_years).
+    """Label firm-years. fy needs fy_id, cik, F (from panel.build_firm_years).
 
     Each event goes to the firm's last 10-K filed strictly before the announcement, if the announcement falls
     within horizon_days of it (the window also ends at the next 10-K, which holds automatically here).
@@ -294,7 +294,8 @@ def _edgar_links(cik, accession):
 
 
 def sample_for_validation(events, filings, panel, meta, seed=config.SEED, n_doc_dated=5):
-    """Hand-check sample (coding-plan §4.8): 25 events, 15 deregistrations without an event, 10 S-4 screens.
+    """Label validation sample (checked by hand on EDGAR): 25 events, 15 deregistrations without an event,
+    10 S-4 screens.
 
     Only firms in the final panel. Events are stratified 10 tender / 12 proxy / 3 tender+proxy, and about
     n_doc_dated of them have no hint (ann_date = first document). S-4: half screened out, half kept as completed.

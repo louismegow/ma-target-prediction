@@ -1,0 +1,40 @@
+\section{Introduction}
+\label{sec:intro}
+
+Every year, M\&A advisers, corporate development teams and event-driven investors sort the listed universe to
+decide which companies to follow more closely. A banker looking for mandates wants a short list of firms likely to
+receive an offer; an investor wants to hold potential targets before the bid premium is paid. Neither needs a model
+that explains takeovers in general. They need a ranking whose top contains more real bids than a random draw would.
+
+This paper asks whether such a screen can be built from public filing data alone. Can a US listed firm's annual
+report and SEC filing history predict whether it receives a takeover bid in the following 12 months? Do machine
+learning models rank firms better than the logit of \cite{palepu1986}, still the reference point of this
+literature? And does a model trained on US firms rank Swiss listed firms usefully, although it never saw a Swiss
+firm?
+
+The paper makes four contributions. First, the bid labels come from SEC EDGAR filing metadata and the financial
+variables from the XBRL company facts, so no paid deal database is needed and anyone can rebuild the sample.
+Second, all hyperparameters were frozen before any test cohort was scored, and the models are evaluated
+walk-forward on the 10-K cohorts 2021--2025. Third, a $2\times2$ decomposition separates the gain from
+nonlinearity from the gain from richer information. Fourth, US-trained models are applied without refitting to
+SIX-listed Swiss firms, with offers taken from the decisions of the Swiss Takeover Board.
+
+In the test sample of 15,304 firm-years with 769 bids (a base rate of 5.0\%), the random forest is the best model.
+Among the top 5\% of firms by its score each year, 9.5\% receive a bid within 12 months, 1.9 times the base rate;
+the Palepu logit's top 5\% has a hit rate of 7.2\%. This difference is suggestive but not statistically
+significant, as its 95\% confidence interval just includes zero. Over the whole ranking the gain is clearer: the
+random forest's precision-recall AUC (PR-AUC) is 0.078 against 0.059 for the Palepu logit, a difference of
+$+0.019$ with a 95\% bootstrap interval of $[+0.012, +0.027]$. Nonlinearity and richer variables each help when
+added alone, but their gains largely overlap rather than add up. On Swiss data the US-trained gradient boosting
+model ranks firms better than chance (ROC-AUC 0.683, 95\% CI $[0.590, 0.770]$), while the US-trained logit is at
+chance. With only 29 Swiss offers, this result is indicative.
+
+Prediction remains modest. A ROC-AUC of 0.643 is far from a model that singles out targets: more than nine out of
+ten firms in the random forest's top 5\% receive no bid in the following year. The value of the screen is a higher
+concentration of targets in a short list, not a forecast for any one company. This matches the long-standing
+finding that takeover targets can be predicted only with limited accuracy \cite{palepu1986,tunyi2021}.
+
+\Cref{sec:lit} places the question in the literature. \Cref{sec:method} describes the label, the models, the
+sample splits and the metrics, and \cref{sec:data} the US and Swiss data. \Cref{sec:impl} explains the
+implementation and the tuning protocol. \Cref{sec:results} reports the results, and \cref{sec:conclusion}
+concludes and discusses the limitations.

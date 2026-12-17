@@ -1,4 +1,4 @@
-"""Firm-year features (coding-plan §5.2-5.3): accounting ratios, Palepu mismatch, past events, EDGAR footprint.
+"""Firm-year features: accounting ratios, Palepu mismatch, past events, EDGAR footprint.
 
 Accounting values come from the 10-K filed at F (first-reported, same accession). Everything else uses filings
 and events dated strictly before F.
@@ -26,7 +26,7 @@ def _chain(v, name):
 
 
 def accounting(values):
-    """One row per 10-K (cik, accession) with the §5.2 variables."""
+    """One row per 10-K (cik, accession) with the accounting variables (config.TAGS)."""
     tags = {t for _, chain in config.TAGS.values() for t in chain}
     need = tags | {t + "_prev" for t in tags}
     v = values.reindex(columns=values.columns.union(sorted(need)))  # a tag nobody reported -> all NaN
@@ -188,7 +188,7 @@ def sic_divisions(sic):
 
 
 def build_features(panel, all_fy, values, filings, events, meta):
-    """Panel rows with labels and every §5.3 feature. all_fy: every kept 10-K (for ROA history and rates)."""
+    """Panel rows with labels and every model feature. all_fy: every kept 10-K (for ROA history and rates)."""
     acc = accounting(values)
     m = meta.set_index("cik")
     fy = all_fy.drop(columns=["assets"], errors="ignore").merge(acc, on=["cik", "accession"], how="left")
@@ -216,7 +216,10 @@ def coverage_table(p, cols):
 
 
 def transfer_features(df):
-    """[T] features for the US→Swiss transfer (coding-plan §7.5), one definition for both countries.
+    """[T] features for the Swiss panel (US→Swiss transfer).
+
+    The US side does not call this function: its [T] columns come from ratios() above, which uses the
+    same formulas (missing R&D and dividends count as 0 on both sides).
 
     Expects: assets_usd (USD units), assets, liabilities, equity, revenue, revenue_prev, net_income,
     cash_sti (cash + short-term investments), rnd, capex, cfo, ppe, dividends.

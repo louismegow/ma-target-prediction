@@ -1,0 +1,60 @@
+\section{Additional tables and figures}
+\label[appendix]{app:additional}
+
+This appendix holds the descriptive exhibits and the secondary results referred to in the main text.
+
+\input{../tables/tab3_descriptives}
+
+\begin{figure}[htbp]\centering\includegraphics[width=\linewidth]{fig1_base_rates}
+\caption{Share of firm-years followed by a bid within twelve months, by cohort. The US rate stays near 5\%, so
+the test cohorts (shaded) face no shift in the base rate. The Swiss rate is about a third of the US rate and moves
+with a handful of offers a year, which is why the Swiss results are read as indicative.}
+\label{fig:base_rates}\end{figure}
+
+\input{../tables/tab1b_ch_waterfall}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Pipeline stages and runtimes (MacBook Air, Apple M4, 16 GB RAM; measured on 14 December 2026).}
+\label{tab:stages}
+\begin{tabular}{llr}
+\toprule
+Stage & Task & Runtime (s) \\
+\midrule
+02 & SEC bulk files (about 27 GB of JSON) to compact tables & 49 \\
+03 & events, labels, validation summary, US panel and features & 5 \\
+04 & Swiss panel from Datastream and takeover.ch (licensed) & 2 \\
+05 & dev-fold tuning (452 fits), walk-forward test 2021--2025 & 154 \\
+05b & metrics, bootstrap CIs, top-$k$, 2$\times$2, calibration, robustness & 139 \\
+06 & US-trained models scored on Swiss firms (licensed) & 28 \\
+07 & tables and figures for this paper & 4 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\input{../tables/tab5b_palepu_check}
+
+\begin{figure}[htbp]\centering\includegraphics[width=0.6\linewidth]{fig5_calibration}
+\caption{Reliability diagram on the US test cohorts: mean predicted probability against observed bid rate, by decile
+of each model's score (gradient boosting after prior correction). The Palepu logit's predictions cover a narrow range
+with little change in the observed rate; the L1 logit overstates the risk of its top decile; gradient boosting
+understates the rate in its lower deciles. None of the models is well calibrated enough for its scores to be read as
+bid probabilities.}
+\label{fig:calib}\end{figure}
+
+\begin{figure}[htbp]\centering\includegraphics[width=0.85\linewidth]{fig6_importance}
+\caption{Permutation importance of gradient boosting on the test cohorts (drop in PR-AUC when a feature is shuffled,
+mean over the five cohorts), twelve largest features. Age, size, float to assets and three-year profitability lead, but
+every drop is below 0.005 and the cohort-to-cohort variation is of similar size (\cref{tab:importance}); the order is
+indicative, not a test.}
+\label{fig:importance}\end{figure}
+
+\input{../tables/tab7b_us_transfer}
+
+\begin{figure}[htbp]\centering\includegraphics[width=0.6\linewidth]{fig8_feature_auc}
+\caption{Univariate AUC of each transfer feature in the US development cohorts (horizontal) and among Swiss firms
+2014--2025 (vertical); the dashed line marks equal values. In the US every feature on its own is close to 0.5. The Swiss
+values scatter more widely (leverage highest, return on assets lowest), but with 29 offers these differences are within
+noise and do not establish that the two markets differ.}
+\label{fig:featauc}\end{figure}
+\clearpage

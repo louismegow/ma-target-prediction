@@ -12,3 +12,4 @@ jupyterlab==4.6.7
 ipykernel==7.4.0
 nbconvert==7.17.2
 pytest==9.2.0
+streamlit==1.68.0

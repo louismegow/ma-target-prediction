@@ -1,0 +1,162 @@
+\section{Results}
+\label{sec:results}
+
+All results come from the walk-forward test on the cohorts 2021--2025 (15,304 firm-years, 769 bids, base rate
+5.0\%), scored with hyperparameters frozen before any test cohort was touched. Confidence intervals are 95\%
+percentile intervals from a firm-clustered bootstrap \cite{efron1993} with $B=1000$. They hold the fitted models
+fixed and are not adjusted for multiple comparisons, so an interval that barely excludes zero should be read with
+care.
+
+\subsection{The screen in business terms}
+\label{sec:res_screen}
+
+Suppose an analyst flags, in each test year, the 5\% of firms with the highest random forest score and watches them
+for a bid over the following year. Across the five cohorts this list holds bids at a rate of 9.5\% [7.4, 11.8]
+against a base rate of 5.0\%, a lift of 1.90: 73 of the 765 flagged firm-years received a bid. The same screen built
+on the Palepu logit \cite{palepu1986} holds bids at 7.2\% [5.4, 8.9], a lift of 1.43, or 55 bids out of 765.
+\Cref{tab:us_screen} gives the comparison for all models and for the top 1\%, 5\% and 10\%.
+
+The random forest therefore finds about two bids for every one that a random list would find, and about a third more
+than the classical benchmark. That second gain is suggestive but not significant: the paired difference in the top-5\%
+hit rate is $+2.4$ percentage points with an interval of [$-0.1$, $+5.0$]. The scale of the result should also be
+kept in view. A list of about 150 names a year, of which more than nine in ten will not receive a bid, is a starting
+point for research, not a trading signal. By cohort (\cref{tab:palepu_check} in \cref{app:additional}), the random
+forest's list beats the base rate in every year and is ahead of the Palepu list in four of the five, so the pooled
+figure does not rest on a single year.
+
+\input{../tables/tab5a_us_screen}
+
+\subsection{Ranking accuracy and comparison with the Palepu logit}
+\label{sec:res_ranking}
+
+\Cref{tab:us_test} reports the threshold-free measures. PR-AUC is the main measure because it reflects performance
+on the rare positive class \cite{saito2015}. The random forest \cite{breiman2001} has the highest PR-AUC, 0.078
+[0.071, 0.088], and the highest ROC-AUC, 0.643 [0.625, 0.662]. The Palepu logit reaches a PR-AUC of 0.059 [0.054,
+0.066] and a ROC-AUC of 0.544 [0.522, 0.565], only a little better than chance. The paired PR-AUC difference between
+the two is $+0.019$ [$+0.012$, $+0.027$], so across the whole ranking the improvement over the benchmark is clear.
+
+\Cref{fig:gain} plots the paired difference for every model. Six of the seven models beat the Palepu logit with an
+interval above zero, the neural network only just; the single decision tree does not ($+0.004$ [$-0.002$,
+$+0.010$]). The precision-recall curves in \cref{fig:pr} show that the random forest is ahead over most of the recall
+range, including the low-recall region in which a screen operates.
+
+The ranking among the flexible models is much less clear. The random forest is not significantly better than the
+L1-penalised logit \cite{tibshirani1996} on the full feature set (paired PR-AUC difference $+0.005$ [$-0.002$,
+$+0.013$]), although it does beat gradient boosting \cite{friedman2001,ke2017} by $+0.006$ [$+0.002$, $+0.011$]. A
+regularised linear model on the richer variables already captures most of what the tree ensembles find.
+
+\input{../tables/tab5_us_test}
+
+\begin{figure}[htbp]\centering\includegraphics[width=0.9\linewidth]{fig2_pr_curves}
+\caption{Precision-recall curves on the US test cohorts 2021--2025 (pooled). The random forest (blue) lies above the
+Palepu logit (dark grey) over most of the recall range, including the low-recall region that matters for a short
+list. All curves fall towards the 5.0\% base rate as recall rises, and precision stays near 0.10 or below after the
+first few flagged firms: the signal is real but weak.}
+\label{fig:pr}\end{figure}
+
+\begin{figure}[htbp]\centering\includegraphics[width=0.9\linewidth]{fig3_gain_vs_palepu}
+\caption{Test PR-AUC of each model minus that of the Palepu logit, with paired firm-clustered 95\% intervals. Six of
+seven models are ahead with an interval above zero, the neural network only just. The intervals of the best models
+overlap widely, so the figure supports ``flexible models beat the Palepu logit'' far more than any order among them.}
+\label{fig:gain}\end{figure}
+
+\subsection{Where the gain comes from}
+\label{sec:res_2x2}
+
+The comparison with the Palepu logit mixes two changes, a more flexible model and more information. \Cref{tab:2x2}
+separates them by crossing two model types (logit and gradient boosting) with two feature sets (the Palepu
+variables [P] and the full set); \cref{tab:2x2_diffs} gives the paired differences.
+
+With only the Palepu variables, nonlinearity helps: gradient boosting improves on the logit by $+0.011$ [$+0.004$,
+$+0.017$]. With the full feature set it does not ($-0.001$ [$-0.008$, $+0.005$]). Richer information helps the logit
+($+0.013$ [$+0.008$, $+0.021$]) but adds little to boosting ($+0.002$ [$-0.004$, $+0.008$]). The two effects do not
+add up. Either route, a flexible model on the classical ratios or a penalised logit on the richer set, recovers most
+of the gap, and combining them gives nothing further. One reading is that the extra variables encode, in linear form,
+the size and age effects that boosting can already extract nonlinearly from the Palepu ratios.
+
+Two design choices work against this finding rather than for it. The Palepu logit includes SIC-division dummies
+while gradient boosting on [P] has none, so the nonlinearity gain with [P] is if anything understated. The
+full-feature logit is L1-penalised and tuned, a stronger linear baseline than an unpenalised logit, which makes the
+absence of a nonlinearity gain on the full set a fair test. The last row of \cref{tab:2x2_diffs} is the ablation of
+the EDGAR footprint variables [F]: removing them changes PR-AUC by $-0.003$ [$-0.008$, $+0.001$], so they add nothing
+out of sample.
+
+\input{../tables/tab5c_2x2}
+\input{../tables/tab5d_2x2_diffs}
+
+\subsection{Stability across years, held-out firms and robustness}
+\label{sec:res_robust}
+
+\Cref{fig:cohort} shows PR-AUC cohort by cohort. Every model sits above the base rate in every year, and the random
+forest is above the Palepu logit in all five. The figure shows point estimates only; with 133 to 173 bids per cohort
+the yearly values are noisy, and crossings between models should not be read as changes in ranking.
+
+The tree ensembles do not lose accuracy on firms they have never seen. On the 3,004 test firm-years (147 bids) of
+firms held out of every training and tuning step, the random forest reaches a PR-AUC of 0.083, against 0.055 for the
+Palepu logit (last column of \cref{tab:us_test}). Restricting the test to firms with a public float of at least
+USD 100m (11,390 firm-years, 582 bids) gives a similar picture, with the random forest at 0.076 and the Palepu logit
+at 0.059.
+
+\Cref{tab:robustness} refits gradient boosting and the Palepu logit with the frozen parameters on two variants. In R1
+the label is a completed deal rather than any bid, with a two-year gap between training and test data because a
+completion can take more than a year to be known. Gradient boosting reaches 0.068 [0.062, 0.077] against 0.051 [0.046,
+0.059] for the Palepu logit. In R2 the sample is limited to firms with a float of at least USD 100m in training and
+test; gradient boosting reaches 0.075 [0.066, 0.086] against 0.064 [0.057, 0.074]. In both variants the flexible
+model stays ahead by a margin similar to the main run, so the result depends neither on counting failed bids as
+positives nor on the many very small firms in the panel.
+
+\begin{figure}[htbp]\centering\includegraphics[width=0.8\linewidth]{fig4_per_cohort}
+\caption{Test PR-AUC by cohort. The random forest (blue) is above the Palepu logit (dark grey) in every year, and all
+models are above the cohort base rate (dashed). The level shift in 2025 follows the higher base rate that year.
+Points are estimates without intervals; year-to-year movements and crossings among the grey models are within
+sampling noise.}
+\label{fig:cohort}\end{figure}
+
+\input{../tables/tab6_robustness}
+
+\subsection{Calibration and feature importance}
+\label{sec:res_calib}
+
+A screen needs a good ranking; a probability used for pricing or position sizing also needs calibration. The last
+columns of \cref{tab:us_screen} report the Brier skill score against a constant forecast equal to the training base
+rate. Taken as they come, the class-weighted models' scores are far too high, and their raw Brier skill is strongly
+negative: $-1.079$ for the random forest and $-3.011$ for gradient boosting. After a prior correction that undoes the
+class weighting \cite{king2001}, gradient boosting reaches $+0.006$ and the random forest $-0.011$. No model does
+much better than the constant forecast, and the reliability diagram (\cref{fig:calib} in \cref{app:additional})
+confirms it. The models can sort firms, but they cannot say with any precision how likely a single firm is to receive
+a bid.
+
+Permutation importance for gradient boosting (\cref{fig:importance}; full list in \cref{tab:importance}) ranks firm
+age, size, float relative to assets and three-year return on assets highest. Every effect is small, at most 0.004
+PR-AUC, and the variation across cohorts is of the same order, so the order is indicative only. It fits the 2$\times$2
+result: the variables that matter most are size, age and profitability measures close to the classical hypotheses.
+
+\subsection{Transfer to Swiss firms}
+\label{sec:res_swiss}
+
+The last question is whether a model trained on US filings says anything about SIX-listed Swiss firms. The Swiss
+sample is small: 1,646 firm-years over 2014--2025 with 29 offers, a base rate of 1.8\%. Every Swiss result is
+therefore indicative only. Both transfer models use the twelve features [T] available in both markets and are
+trained on US data alone.
+
+\Cref{tab:ch_transfer} and \cref{fig:transfer} give the results. Gradient boosting on [T] ranks Swiss firms better
+than chance, with a ROC-AUC of 0.683 [0.590, 0.770]. The logit on the same features is at chance (0.474). The paired
+ROC-AUC difference is $+0.21$ [$+0.06$, $+0.36$]. Dropping the two mandatory offers, which are triggered by a
+shareholder crossing a legal threshold rather than chosen by a bidder, leaves 27 offers in 1,644 firm-years; gradient
+boosting then reaches 0.665 [0.577, 0.755], so the result does not rest on those two cases.
+
+The screening value is small. The top decile of the boosting score holds 4 of the 29 offers, a hit rate of 2.5\%
+against the 1.8\% base rate. A ranking signal exists, but at this base rate it does not yet produce a useful list.
+On the US test cohorts (\cref{tab:us_transfer}), gradient boosting restricted to [T] keeps most of its accuracy while
+the [T] logit is weak, so the Swiss pattern is the US pattern in a noisier form. The univariate AUCs of the transfer
+features (\cref{fig:featauc}) spread more widely in Switzerland than in the US, but with 29 offers these differences
+are within noise; the sample is too small to say whether the determinants of takeovers differ between the markets.
+
+\input{../tables/tab7_ch_transfer}
+
+\begin{figure}[htbp]\centering\includegraphics[width=0.9\linewidth]{fig7_transfer}
+\caption{ROC-AUC of the two transfer models (twelve shared features [T], trained on US data only) on the US test
+cohorts 2021--2025 and on Swiss firms 2014--2025, with firm-clustered 95\% intervals. Gradient boosting is above
+chance in both markets; the logit is weak in the US and at chance in Switzerland. The Swiss intervals are several
+times wider because they rest on 29 offers, so the Swiss result is indicative.}
+\label{fig:transfer}\end{figure}

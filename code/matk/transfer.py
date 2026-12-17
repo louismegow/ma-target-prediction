@@ -1,4 +1,4 @@
-"""US -> Swiss transfer (coding-plan §7.5, §8.5): US-trained [T] models scored on SIX-listed Swiss firms.
+"""US -> Swiss transfer: US-trained [T] models scored on SIX-listed Swiss firms.
 
 The Swiss data is never used for fitting. A Swiss firm-year of cohort Y is scored by the US model trained on
 US cohorts <= Y - 1 - EMBARGO (non-held-out firms), exactly as in the US walk-forward test.

@@ -1,0 +1,18 @@
+\section{Abstract}
+\label{sec:abstract}
+
+Bankers, advisers and investors who follow listed companies need a short list of firms likely to receive a
+takeover bid. I ask whether public filing data can produce such a list for US listed firms, whether machine
+learning models do better than the classic Palepu logit, and whether a model trained on US firms ranks Swiss firms
+usefully. Bid labels are built from SEC EDGAR filing metadata alone, for 10-K cohorts from 2012 to 2025, and the
+models are compared in a walk-forward test on the 2021--2025 cohorts with hyperparameters frozen before any test
+year was scored. The test covers 15,304 firm-years with 769 bids, a base rate of 5.0\%. In each test year, the 5\%
+of firms ranked highest by a random forest received a bid in 9.5\% of cases, 1.9 times the base rate, against
+7.2\% for the Palepu logit; that difference at the top of the list is suggestive but not statistically
+significant. Across the whole ranking the random forest is better: its precision-recall AUC is 0.078 against
+0.059, a paired difference of $+0.019$ with a 95\% confidence interval of $[+0.012, +0.027]$. Nonlinear models
+and richer variables each improve on the Palepu logit, but their gains do not add up, and variables describing
+a firm's EDGAR filing activity add nothing out of sample. A gradient boosting model trained on US data ranks
+SIX-listed Swiss firms better than chance (ROC-AUC 0.683 on 29 offers, 2014--2025), while a logit trained on the
+same variables is at chance. Takeover bids remain hard to predict: the models are useful for narrowing a watch
+list, not for picking targets.

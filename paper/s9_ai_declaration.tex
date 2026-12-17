@@ -1,0 +1,47 @@
+\section{Appendix: declaration of tools used}
+\label{sec:ai}
+
+I used generative AI tools throughout this project, for planning, for writing code and for drafting and editing
+the prose of this paper. \Cref{tab:ai_tools} lists the tools, what each was used for and how I checked the output.
+I kept a dated log of every session (tool, task, files affected, check performed); the table summarises it. The
+research question, the design decisions (label definition, sample rules, the frozen tuning protocol, the choice of
+the Swiss test) and the interpretation of the results are mine, and I can explain every part of the code and the
+text.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Tools used and how their output was checked.}
+\label{tab:ai_tools}
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{4.9cm}>{\raggedright\arraybackslash}p{4.2cm}}
+\toprule
+Tool (model) & Used for & How the output was checked \\
+\midrule
+Claude chat, claude.ai (Anthropic, Claude Opus 5.5) &
+Planning: the data plan and implementation plan; first versions of the takeover.ch scraper
+(\texttt{scrape\_takeover\_ch.py}) and the reference-data script (\texttt{fetch\_reference\_data.py}); a first
+inspection of the Datastream field list; AI-assisted look-up of filings for the 50-case label validation sample. &
+Plans read and adapted by me; scraper counts compared with the site's own search; every validation case checked
+by me against the SEC filing or press release. \\
+\addlinespace
+Claude Code (Anthropic, Claude Opus 5.5) &
+Most of the code: the package \texttt{code/matk} (SEC reader \texttt{io\_sec}, labels, panel, features, splits,
+models, evaluation, Swiss data, transfer), notebooks 02--07, tests, \texttt{run\_all.py}. Independent review
+agents that recomputed every test metric from the stored predictions and refit all models. Drafting and editing
+of the prose of this paper from my results files, and a check of every number in the text against the result
+files. &
+Unit and leakage tests (23 pass); worked cases checked by hand against EDGAR; the frozen hyperparameters checked
+by hash before every test run; full reruns compared file by file with the committed outputs; every number in
+the paper traced to a committed table or CSV; text read and revised by me. \\
+\addlinespace
+Cursor (editor) & Reading and editing code and notebooks. % TODO: Lou, add whether Cursor's AI features were used and with which model
+& Same tests and reruns as above. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Two points need stating explicitly. First, the prose of this paper was drafted and edited with Claude Code from
+my results, notes and instructions; I revised it and checked its claims against the results, but much of the
+wording is AI-generated. Second, on 13 December 2026, review agents ran the Swiss stages (04 and 06) in a cloud
+sandbox from an archive of the repository that, by mistake, also contained the licensed Datastream export. The
+archives were deleted the next day and both stages were rerun locally; the local results are identical. I am
+informing CEDIF of this. % TODO: Lou, confirm wording once CEDIF has been contacted

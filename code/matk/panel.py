@@ -1,4 +1,4 @@
-"""US firm-year index, universe filters and the sample waterfall (coding-plan §4.6, §5.4, §5.6).
+"""US firm-year index, universe filters and the sample waterfall.
 
 Author: Lou Megow (ADA 2026). AI assistance: Claude Code (Anthropic), reviewed by the author.
 """
@@ -25,7 +25,7 @@ def build_firm_years(tenk):
 
 
 def clean_public_float(fy):
-    """Set implausible public float values to NaN and flag them (§5.4)."""
+    """Set implausible public float values to NaN and flag them."""
     fy = fy.sort_values(["cik", "F"]).copy()
     pf, assets = fy["public_float"], fy["assets"]
     ratio = pf / assets

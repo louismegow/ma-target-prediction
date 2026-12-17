@@ -1,0 +1,41 @@
+% Louis Megow, Advanced Data Analytics (HEC Lausanne), Autumn 2026
+\documentclass[final,onefignum,onetabnum]{siamart250211}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{url}
+\graphicspath{{../figures/}}
+\crefname{appendix}{Appendix}{Appendices}
+
+\headers{Predicting M\&A targets}{L. Megow}
+\title{Predicting M\&A targets with machine learning:\\ evidence from the US and Switzerland}
+\author{Louis Megow\thanks{HEC Lausanne, University of Lausanne. Advanced Data Analytics, Autumn 2026.
+  Code: \url{https://github.com/louismegow/ma-target-prediction}.}}
+
+\begin{document}
+\maketitle
+
+\input{s1_abstract}
+\input{s2_introduction}
+\input{s3_literature}
+\input{s4_methodology}
+\input{s5_data}
+\input{s6_implementation}
+\input{s7_results}
+\input{s8_conclusion}
+
+\bibliographystyle{siamplain}
+\bibliography{refs}
+
+\input{s9_ai_declaration}
+
+\appendix
+\input{appA_features}
+\input{appB_hyperparameters}
+\input{appC_additional}
+
+\end{document}

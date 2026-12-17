@@ -1,0 +1,32 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+This paper asked whether public filing data can rank US listed firms by their chance of receiving a takeover bid
+in the next twelve months, whether machine learning improves on the Palepu logit, and whether a model trained on
+US firms carries over to Switzerland. The answers are positive but modest. A screen of the top 5\% of firms by
+the random forest's score finds bids at 1.9 times the base rate, and across the full ranking the random forest
+beats the Palepu logit by a margin that the bootstrap confidence interval clearly separates from zero. At the top
+of the list, where a user would actually look, the advantage over the Palepu logit is suggestive rather than
+established, and the random forest is not distinguishable from a penalised logit on the full variable set. The
+2$\times$2 comparison explains why: nonlinear models and richer accounting variables each recover much of the same
+signal, so either one closes most of the gap to the best model and the two do not add up. Variables built from a
+firm's EDGAR filing footprint do not help out of sample.
+
+For a practitioner, the result is a cheap and transparent first filter. Built from free data, the screen roughly halves
+the number of firms that must be read to find a given number of bid targets, compared with a random list. It
+does not identify targets with confidence: more than 90\% of the firms it flags receive no bid within the year.
+It is best used to order a watch list, alongside the information that models cannot see, such as shareholder
+structure, management intentions and sector news.
+
+The Swiss test is encouraging but only indicative. A gradient boosting model trained on US firms ranks Swiss
+firms better than chance, while the linear model trained on the same variables does not. With 29 offers the
+confidence interval is wide, the screening value at the top of the list is small, and the Swiss data have gaps,
+so the finding needs a larger sample before anyone relies on it.
+
+Several limitations qualify these conclusions. The labels come from filing metadata, and the hand validation of
+50 cases found an error rate of 22\% among event labels (95\% CI 11--41\%) before the rules were corrected; the corrections were
+built on the same cases, so the remaining error is unknown rather than shown to be lower. Industry codes, entity
+types and SPAC flags are current EDGAR values rather than values at the filing date. The confidence intervals hold
+the fitted models fixed and are not adjusted for the many comparisons reported. Natural extensions are a fresh
+validation sample drawn after the label fixes, point-in-time industry data, ownership variables such as
+blockholders and insider stakes, and a larger European sample for the transfer test.
