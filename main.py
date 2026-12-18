@@ -2,8 +2,10 @@
 
     python main.py            # run_all.py (stages 03-07, each notebook in a fresh kernel), then the summary
     python main.py --quick    # summary only, from the committed results/
+    python main.py --demo     # guided walk-through: train one model live and follow one company (add --auto: no pauses)
 
-Only reads the committed CSVs in results/metrics/ and prints them; all analysis lives in code/ (notebooks, matk).
+The summary only reads the committed CSVs in results/metrics/; the demo refits one test year through matk and saves
+nothing. All analysis lives in code/ (notebooks, matk).
 
 Author: Lou Megow (ADA 2026). AI assistance: Claude Code (Anthropic), generated and reviewed by the author.
 """
@@ -108,7 +110,14 @@ def summary():
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--quick", action="store_true", help="skip the rerun, print the summary from results/")
+    ap.add_argument("--demo", action="store_true", help="guided walk-through with a model trained live (code/matk/demo.py)")
+    ap.add_argument("--auto", action="store_true", help="with --demo: run without waiting for Enter")
     args = ap.parse_args()
+    if args.demo:
+        sys.path.insert(0, str(ROOT / "code"))
+        from matk import demo
+        demo.run(auto=args.auto)
+        return
     if not args.quick:
         subprocess.run([sys.executable, str(ROOT / "run_all.py")], cwd=ROOT, check=True)
     summary()

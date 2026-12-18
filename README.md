@@ -16,9 +16,10 @@ indicative only.
 **Install (Python 3.12).** `pip install -r requirements.txt` (versions pinned to the environment the results were
 produced with).
 
-**Quick demo.** `python main.py --quick` prints the headline results from the committed outputs, then
+**Quick demo.** `python main.py --demo` walks through one company and trains one test year's model live
+(seconds, saves nothing). `python main.py --quick` prints the headline results from the committed outputs, then
 `streamlit run app.py` opens a dashboard (overview, annual top-5% screens 2021–2025, company lookup, Swiss aggregates).
-`python main.py` reruns stages 03–07 first. Both files only read committed results; no model is fitted in them.
+`python main.py` reruns stages 03–07 first. Apart from `--demo`, both files only read committed results.
 
 **Run.** `python run_all.py` runs stages 03–07, each notebook in a fresh kernel, from the committed
 `data/processed/` files. `python run_all.py --from 02` also rebuilds the SEC tables (needs the SEC bulk files, see
